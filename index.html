@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduPlateforme — Simulation complète</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F4F0;--surf:#FFFFFF;--surf2:#F0EEE9;--surf3:#E6E3DC;
+  --bdr:#E0DDD5;--bdr2:#C8C5BB;
+  --t1:#1A1916;--t2:#6B6860;--t3:#9E9B94;
+  --g:#1A7A5A;--gl:#E4F3EC;--gm:#2FAF7F;
+  --a:#7A4F0F;--al:#FDF3E3;--am:#D4860A;
+  --b:#1A4F7A;--bl:#E6F0F8;--bm:#2B7FBF;
+  --r:#7A1A1A;--rl:#FBE8E8;--rm:#D43636;
+  --p:#4A2D7A;--pl:#F0EBF8;--pm:#7B52C4;
+  --rad:10px;--rad-lg:16px;
+  --mono:'DM Mono',monospace;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;font-size:14px}
+.top-nav{background:var(--surf);border-bottom:1px solid var(--bdr);padding:0 1.5rem;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.nav-logo{display:flex;align-items:center;gap:8px;padding:.75rem 0;margin-right:1.5rem;flex-shrink:0}
+.nav-logo-mark{width:30px;height:30px;background:var(--t1);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.nav-logo-mark i{font-size:15px;color:#fff}
+.nav-logo-name{font-size:15px;font-weight:600;color:var(--t1)}
+.nav-sections{display:flex;gap:0;overflow-x:auto;flex:1}
+.nav-sect{padding:.85rem 1rem;font-size:12px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.nav-sect:hover{color:var(--t2)}
+.nav-sect.active{color:var(--t1);border-bottom-color:var(--t1)}
+.nav-sect.done{color:var(--g)}
+.nav-sect.done::before{content:'✓ '}
+.app{max-width:740px;margin:0 auto;padding:1.75rem 1rem 4rem}
+.page{display:none}.page.on{display:block}
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad-lg);padding:1.4rem;box-shadow:var(--sh);margin-bottom:.85rem}
+.card-sm{padding:1rem}
+.card-title{font-size:16px;font-weight:600;letter-spacing:-.3px;margin-bottom:.25rem}
+.card-sub{font-size:12px;color:var(--t2);margin-bottom:1rem}
+.card-icon{width:38px;height:38px;border-radius:var(--rad);display:flex;align-items:center;justify-content:center;margin-bottom:.65rem}
+.stepper{display:flex;align-items:flex-start;gap:0;margin-bottom:1.5rem}
+.sw{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;cursor:pointer}
+.sl{position:absolute;top:13px;left:50%;right:-50%;height:1px;background:var(--bdr);z-index:0;transition:background .3s}
+.sl.done{background:var(--gm)}
+.sw:last-child .sl{display:none}
+.sd{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--bdr);background:var(--surf);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--t3);position:relative;z-index:1;transition:all .25s;flex-shrink:0}
+.sd.active{background:var(--t1);border-color:var(--t1);color:#fff}
+.sd.done{background:var(--gl);border-color:var(--gm);color:var(--g)}
+.slbl{font-size:9px;color:var(--t3);margin-top:4px;text-align:center;line-height:1.2;max-width:56px}
+.slbl.active{color:var(--t1);font-weight:500}
+.slbl.done{color:var(--g)}
+.prog-bar{height:2px;background:var(--bdr);border-radius:1px;margin-bottom:1.5rem;overflow:hidden}
+.prog-fill{height:100%;background:var(--gm);border-radius:1px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.field{margin-bottom:.7rem}
+.field label{display:block;font-size:11px;font-weight:500;color:var(--t2);margin-bottom:.3rem;letter-spacing:.1px}
+.field input,.field select,.field textarea{width:100%;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad);padding:8px 11px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--t1);transition:border-color .15s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--bdr2);box-shadow:0 0 0 3px rgba(0,0,0,.04)}
+.field textarea{resize:vertical;min-height:64px}
+.field .hint{font-size:10px;color:var(--t3);margin-top:.2rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem}
+.suffix-wrap{display:flex;align-items:center}
+.suffix-wrap input{border-radius:var(--rad) 0 0 var(--rad);border-right:none}
+.sfx{background:var(--surf2);border:1px solid var(--bdr);border-left:none;border-radius:0 var(--rad) var(--rad) 0;padding:0 9px;height:36px;display:flex;align-items:center;font-size:11px;color:var(--t3);white-space:nowrap}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.plan-card{border:1.5px solid var(--bdr);border-radius:var(--rad-lg);padding:1.1rem;cursor:pointer;transition:all .2s;position:relative;background:var(--surf)}
+.plan-card.sel{border-color:var(--t1)}
+.plan-card.sel .pchk{display:flex}
+.pchk{position:absolute;top:10px;right:10px;width:18px;height:18px;background:var(--t1);border-radius:50%;display:none;align-items:center;justify-content:center}
+.pchk i{font-size:10px;color:#fff}
+.plan-ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:.6rem}
+.plan-name{font-size:13px;font-weight:600;margin-bottom:.2rem}
+.plan-desc{font-size:11px;color:var(--t2);line-height:1.4;margin-bottom:.6rem}
+.plan-price{font-size:12px;font-weight:500;color:var(--t1)}
+.box{border-radius:var(--rad);padding:9px 13px;font-size:12px;line-height:1.5;margin:.4rem 0}
+.box i{font-size:13px;vertical-align:-2px;margin-right:4px}
+.box-ok{background:var(--gl);border-left:3px solid var(--gm);color:var(--g)}
+.box-err{background:var(--rl);border-left:3px solid var(--rm);color:var(--r)}
+.box-info{background:var(--bl);border-left:3px solid var(--bm);color:var(--b)}
+.box-warn{background:var(--al);border-left:3px solid var(--am);color:var(--a)}
+.box-gray{background:var(--surf2);border-left:3px solid var(--bdr2);color:var(--t2)}
+.btn-row{display:flex;align-items:center;justify-content:space-between;margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--bdr)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:var(--rad);font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;border:none;white-space:nowrap}
+.btn-p{background:var(--t1);color:#fff}
+.btn-p:hover{opacity:.85}
+.btn-s{background:var(--surf);border:1px solid var(--bdr);color:var(--t2)}
+.btn-s:hover{background:var(--surf2)}
+.btn-g{background:var(--gm);color:#fff;border:none}
+.btn-g:hover{background:var(--g)}
+.btn-w{width:100%;justify-content:center}
+.btn-sm{padding:6px 12px;font-size:12px}
+.bdg{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px}
+.bdg i{font-size:11px}
+.bdg-g{background:var(--gl);color:var(--g)}
+.bdg-a{background:var(--al);color:var(--a)}
+.bdg-b{background:var(--bl);color:var(--b)}
+.bdg-p{background:var(--pl);color:var(--p)}
+.bdg-n{background:var(--surf2);color:var(--t2);border:1px solid var(--bdr)}
+.bdg-r{background:var(--rl);color:var(--r)}
+.tabs{display:flex;border-bottom:1px solid var(--bdr);margin-bottom:1rem;gap:0;overflow-x:auto}
+.tab{padding:.6rem 1rem;font-size:12px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab.on{color:var(--t1);border-bottom-color:var(--t1)}
+.ts{display:none}.ts.on{display:block}
+.prow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.prow:last-child{border-bottom:none}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.etab-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.4rem}
+.etab-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:16px;font-size:11px;font-weight:500;border:1.5px solid var(--bdr);cursor:pointer;background:var(--surf);color:var(--t2);transition:all .15s}
+.etab-chip.on{border-color:var(--t1);background:var(--t1);color:#fff}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-bottom:.85rem}
+.pay-c{border:1.5px solid var(--bdr);border-radius:var(--rad);padding:11px 8px;cursor:pointer;text-align:center;transition:all .2s}
+.pay-c:hover{border-color:var(--bdr2)}
+.pay-c.sel{border-color:var(--t1);background:var(--surf2)}
+.pay-c i{font-size:20px;color:var(--t3);margin-bottom:3px;display:block}
+.pay-c.sel i{color:var(--t1)}
+.pay-nm{font-size:11px;font-weight:500;color:var(--t1)}
+.pay-sb{font-size:10px;color:var(--t3);margin-top:1px}
+.prov-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:13px;color:var(--t2)}
+.prov-item:last-child{border-bottom:none}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--bdr2);flex-shrink:0;transition:background .3s}
+.pdot.run{background:var(--am);animation:pulse .7s infinite}
+.pdot.done{background:var(--gm)}
+.pck{margin-left:auto;font-size:11px;color:var(--t3)}
+.pck.done{color:var(--g);font-weight:500}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.code-box{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rad);padding:11px 16px;font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:2.5px;text-align:center;color:var(--t1);margin:.4rem 0}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0}
+.tog{position:relative;width:36px;height:20px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;inset:0;background:var(--bdr2);border-radius:10px;cursor:pointer;transition:.2s}
+.tog-sl::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.tog input:checked+.tog-sl{background:var(--t1)}
+.tog input:checked+.tog-sl::before{transform:translateX(16px)}
+.pw-bar{height:2px;background:var(--bdr);border-radius:1px;margin-top:4px;overflow:hidden}
+.pw-fill{height:100%;width:0;border-radius:1px;transition:width .3s,background .3s}
+.conn-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.ci{background:var(--surf2);border-radius:var(--rad);padding:7px 9px;display:flex;align-items:center;gap:7px}
+.ci i{font-size:13px}
+.sec-lbl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:.55rem;margin-top:.9rem;display:flex;align-items:center;gap:6px}
+.sec-lbl:first-child{margin-top:0}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.chk-row{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--bdr)}
+.chk-row:last-child{border-bottom:none}
+.chk-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--t1);flex-shrink:0;margin-top:1px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1rem}
+.stat{background:var(--surf2);border-radius:var(--rad);padding:9px;text-align:center}
+.stat-n{font-size:20px;font-weight:600;color:var(--t1)}
+.stat-l{font-size:10px;color:var(--t3);margin-top:1px}
+.tl{margin:.5rem 0}
+.tl-item{display:flex;gap:8px;padding-bottom:11px;position:relative}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{width:7px;height:7px;border-radius:50%;background:var(--gm);flex-shrink:0;margin-top:3px}
+.tl-line{position:absolute;left:3px;top:10px;bottom:0;width:1px;background:var(--bdr)}
+.tl-item:last-child .tl-line{display:none}
+.child-sw{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.85rem}
+.ch-chip{padding:5px 11px;border-radius:14px;font-size:11px;font-weight:500;border:1.5px solid var(--bdr);cursor:pointer;background:var(--surf);color:var(--t2);transition:all .15s}
+.ch-chip.on{border-color:var(--gm);background:var(--gl);color:var(--g)}
+.dash-hd{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad-lg);padding:1rem 1.25rem;margin-bottom:.85rem;display:flex;align-items:center;gap:12px;box-shadow:var(--sh)}
+.dash-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.fade-in{animation:fi .22s ease}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+.mono{font-family:var(--mono);letter-spacing:.5px}
+
+/* ── MEMBER CATEGORIES ── */
+.cat-block{margin-bottom:.2rem}
+.cat-hd{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:var(--rad);background:var(--surf2);cursor:pointer;user-select:none;margin-bottom:2px;transition:background .15s}
+.cat-hd:hover{background:var(--surf3)}
+.cat-hd-left{display:flex;align-items:center;gap:6px;flex:1}
+.cat-hd-icon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cat-hd-icon i{font-size:11px}
+.cat-hd-name{font-size:12px;font-weight:600;color:var(--t1)}
+.cat-hd-count{font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;margin-left:2px}
+.cat-hd-chevron{font-size:12px;color:var(--t3);transition:transform .2s}
+.cat-hd-chevron.open{transform:rotate(180deg)}
+.cat-body{border:1px solid var(--bdr);border-radius:var(--rad);overflow:hidden;margin-bottom:.5rem}
+.cat-body .prow{padding:8px 10px}
+.cat-body .prow:first-child{border-top:none}
+.cat-empty{padding:9px 12px;font-size:12px;color:var(--t3);display:flex;align-items:center;gap:5px}
+
+/* ── STUDENT TYPE BANNER ── */
+.type-banner{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--rad);margin-bottom:.75rem;font-size:12px;font-weight:500}
+.type-banner-presco{background:var(--gl);border:1px solid var(--gm);color:var(--g)}
+.type-banner-secondaire{background:var(--bl);border:1px solid var(--bm);color:var(--b)}
+.type-banner i{font-size:15px;flex-shrink:0}
+
+/* ── DIVIDER ── */
+.form-divider{height:1px;background:var(--bdr);margin:.75rem 0;position:relative}
+.form-divider-label{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--surf);padding:0 8px;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+
+.notify{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--t1);color:#fff;padding:.7rem 1.1rem;border-radius:var(--rad);font-size:12px;font-weight:500;z-index:999;transition:opacity .3s;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.notify.hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div id="notify" class="notify hide"></div>
+
+<div class="top-nav">
+  <div class="nav-logo"><div class="nav-logo-mark"><i class="ti ti-school"></i></div><span class="nav-logo-name">EduPlateforme</span></div>
+  <div class="nav-sections" id="nav-sections">
+    <div class="nav-sect active" id="ns0" onclick="navGo(0)">Inscription</div>
+    <div class="nav-sect" id="ns1" onclick="navGo(1)">Connexion</div>
+    <div class="nav-sect" id="ns2" onclick="navGo(2)">Admin tenant</div>
+    <div class="nav-sect" id="ns3" onclick="navGo(3)">Directeur</div>
+    <div class="nav-sect" id="ns4" onclick="navGo(4)">Proviseur</div>
+    <div class="nav-sect" id="ns5" onclick="navGo(5)">Censeur · Éduc.</div>
+    <div class="nav-sect" id="ns6" onclick="navGo(6)">Enseignant</div>
+    <div class="nav-sect" id="ns7" onclick="navGo(7)">Élève</div>
+    <div class="nav-sect" id="ns8" onclick="navGo(8)">Parent</div>
+  </div>
+</div>
+
+<div class="app">
+
+<!-- ══════════════════════════════════════════ PAGE 0 — INSCRIPTION ══════════════════════════════════════════ -->
+<div id="p0" class="page on">
+  <div class="stepper" id="reg-stepper"></div>
+  <div class="prog-bar"><div class="prog-fill" id="reg-prog" style="width:0%"></div></div>
+  <div id="rs0" class="fade-in">
+    <div class="card">
+      <div class="card-icon" style="background:var(--surf2)"><i class="ti ti-layout-grid" style="font-size:18px;color:var(--t2)"></i></div>
+      <div class="card-title">Choisissez votre plan</div>
+      <div class="card-sub">L'architecture de déploiement peut être modifiée ultérieurement sur demande.</div>
+      <div class="plan-grid">
+        <div class="plan-card sel" id="plan-std" onclick="selPlan('std')">
+          <div class="pchk"><i class="ti ti-check"></i></div>
+          <div class="plan-ico" style="background:var(--gl)"><i class="ti ti-cloud" style="font-size:17px;color:var(--gm)"></i></div>
+          <div class="plan-name">Standard</div>
+          <div class="plan-desc">Schéma partagé avec Row Level Security. Isolation par <span class="mono" style="font-size:10px">tenant_id</span>.</div>
+          <div class="plan-price">Dès 9 000 XOF/mois</div>
+        </div>
+        <div class="plan-card" id="plan-ded" onclick="selPlan('ded')">
+          <div class="pchk"><i class="ti ti-check"></i></div>
+          <div class="plan-ico" style="background:var(--bl)"><i class="ti ti-database" style="font-size:17px;color:var(--bm)"></i></div>
+          <div class="plan-name">Base dédiée</div>
+          <div class="plan-desc">PostgreSQL isolée. Aucune infrastructure partagée avec d'autres tenants.</div>
+          <div class="plan-price">Dès 45 000 XOF/mois</div>
+        </div>
+      </div>
+      <div id="plan-note" class="box box-info"><i class="ti ti-info-circle"></i> <strong>Standard</strong> — isolation RLS, aucune configuration BD requise. Idéal pour démarrer.</div>
+    </div>
+    <div class="btn-row"><span></span><button class="btn btn-p" onclick="regNext()">Informations établissement <i class="ti ti-arrow-right"></i></button></div>
+  </div>
+
+  <div id="rs1" class="hidden fade-in">
+    <div class="card">
+      <div class="card-icon" style="background:var(--surf2)"><i class="ti ti-building-school" style="font-size:18px;color:var(--t2)"></i></div>
+      <div class="card-title">Identité de l'établissement</div>
+      <div class="card-sub">Ces informations apparaîtront sur les documents officiels de votre école.</div>
+      <div class="sec-lbl"><i class="ti ti-id-badge" style="font-size:12px"></i>Établissement</div>
+      <div class="grid2">
+        <div class="field"><label>Nom officiel *</label><input id="r-nom" placeholder="ex. École Les Baobabs" value="École Les Baobabs"/></div>
+        <div class="field"><label>Sigle *</label><input id="r-sig" placeholder="ELB" value="ELB" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase();R.genCode()"/></div>
+      </div>
+      <div class="field">
+        <label>Types d'établissements gérés *</label>
+        <div class="etab-wrap" id="r-etab-chips">
+          <div class="etab-chip on" onclick="R.togEtab(this,'prescolaire')"><i class="ti ti-baby-carriage"></i> Préscolaire</div>
+          <div class="etab-chip on" onclick="R.togEtab(this,'primaire')"><i class="ti ti-school"></i> Primaire</div>
+          <div class="etab-chip" onclick="R.togEtab(this,'college')"><i class="ti ti-building"></i> Collège</div>
+          <div class="etab-chip" onclick="R.togEtab(this,'lycee')"><i class="ti ti-building-arch"></i> Lycée</div>
+        </div>
+        <div id="r-etab-info" class="hint"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>Année de création</label><input type="number" id="r-annee" value="2015" min="1900" max="2025"/></div>
+        <div class="field"><label>Langue principale</label><select id="r-langue"><option>Français</option><option>Anglais</option><option>Arabe</option></select></div>
+        <div class="field"><label>Statut</label><select><option>Public</option><option>Privé laïc</option><option>Privé confessionnel</option></select></div>
+      </div>
+      <div class="field"><label>Description</label><textarea id="r-desc" placeholder="Mission, valeurs, spécificités de l'établissement…">École primaire et préscolaire de référence à Abidjan, fondée en 2015.</textarea></div>
+      <div class="sec-lbl"><i class="ti ti-map-pin" style="font-size:12px"></i>Localisation</div>
+      <div class="grid3">
+        <div class="field"><label>Pays *</label><select id="r-pays"><option>Côte d'Ivoire</option><option>Sénégal</option><option>Cameroun</option><option>Mali</option><option>Burkina Faso</option><option>Togo</option><option>Bénin</option></select></div>
+        <div class="field"><label>Ville *</label><input id="r-ville" value="Abidjan"/></div>
+        <div class="field"><label>Fuseau horaire</label><select id="r-tz"><option>Africa/Abidjan (UTC+0)</option><option>Africa/Dakar (UTC+0)</option><option>Africa/Douala (UTC+1)</option></select></div>
+      </div>
+      <div class="field"><label>Adresse complète</label><input id="r-adr" value="Cocody Angré, Rue des Baobabs"/></div>
+      <div class="sec-lbl"><i class="ti ti-phone" style="font-size:12px"></i>Contacts</div>
+      <div class="grid2">
+        <div class="field"><label>Email principal *</label><input type="email" id="r-email-etab" value="contact@lesbaobabs.ci"/></div>
+        <div class="field"><label>Téléphone</label><input type="tel" id="r-tel" value="+225 27 22 34 56 78"/></div>
+      </div>
+      <div class="field"><label>Site web</label><input type="url" id="r-site" value="https://lesbaobabs.ci"/></div>
+      <div class="field">
+        <label>Sous-domaine *</label>
+        <div class="suffix-wrap"><input id="r-sub" value="lesbaobabs" oninput="R.checkSub(this.value)"/><div class="sfx">.eduplateforme.com</div></div>
+        <div id="r-sub-st" class="hint"></div>
+      </div>
+      <div class="sec-lbl"><i class="ti ti-user-shield" style="font-size:12px"></i>Administrateur principal</div>
+      <div class="box box-gray"><i class="ti ti-info-circle"></i> Ce compte contrôle tout le tenant. Son email sera l'identifiant unique.</div>
+      <div class="grid2">
+        <div class="field"><label>Prénom *</label><input id="r-prenom" value="Bénédicte"/></div>
+        <div class="field"><label>Nom *</label><input id="r-lnom" value="Fortunat"/></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>Sexe</label><select id="r-sexe"><option>Femme</option><option>Homme</option><option>Autre</option></select></div>
+        <div class="field"><label>Fonction</label><input id="r-fct" value="Fondatrice"/></div>
+        <div class="field"><label>Téléphone</label><input id="r-adm-tel" value="+225 07 89 00 01"/></div>
+      </div>
+      <div class="field"><label>Email *</label><input type="email" id="r-adm-email" value="benifortunat@gmail.com"/></div>
+      <div class="grid2">
+        <div class="field"><label>Mot de passe *</label><input type="password" id="r-pw" value="Admin2025!" oninput="R.checkPw(this.value)"/>
+          <div class="pw-bar"><div class="pw-fill" id="r-pw-fill" style="width:75%;background:var(--am)"></div></div>
+          <div id="r-pw-lbl" class="hint" style="color:var(--am)">Moyen</div>
+        </div>
+        <div class="field"><label>Confirmation *</label><input type="password" id="r-pw2" value="Admin2025!"/></div>
+      </div>
+      <div class="sec-lbl"><i class="ti ti-shield-check" style="font-size:12px"></i>CGU & Sécurité</div>
+      <div>
+        <div class="chk-row"><input type="checkbox" id="r-cgu" checked/><label for="r-cgu" style="font-size:12px;cursor:pointer">J'accepte les <span style="color:var(--bm)">Conditions Générales d'Utilisation</span> et la <span style="color:var(--bm)">Politique de confidentialité</span></label></div>
+        <div class="chk-row"><input type="checkbox" id="r-rgpd" checked/><label for="r-rgpd" style="font-size:12px;cursor:pointer">Je confirme avoir le consentement des personnes dont je traiterai les données (conformité RGPD)</label></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-s" onclick="regPrev()"><i class="ti ti-arrow-left"></i> Retour</button>
+      <button class="btn btn-p" onclick="R.validateIdent()">Continuer <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div id="rs2" class="hidden fade-in">
+    <div class="card">
+      <div class="card-icon" style="background:var(--bl)"><i class="ti ti-database" style="font-size:18px;color:var(--bm)"></i></div>
+      <div class="card-title">Base de données dédiée</div>
+      <div class="card-sub">Isolation complète — votre PostgreSQL, votre infrastructure.</div>
+      <div class="box box-warn"><i class="ti ti-alert-triangle"></i> PostgreSQL ≥ 13 obligatoire · SSL requis · Permissions CREATE/ALTER/DROP nécessaires</div>
+      <div class="sec-lbl"><i class="ti ti-settings" style="font-size:12px"></i>Connexion</div>
+      <div class="field"><label>Type SGBD</label><select><option>PostgreSQL (obligatoire)</option></select></div>
+      <div class="grid2">
+        <div class="field"><label>Host / IP *</label><input id="db-host" class="mono" placeholder="db.monserveur.com"/></div>
+        <div class="field"><label>Port</label><input id="db-port" class="mono" value="5432"/></div>
+      </div>
+      <div class="field"><label>Database *</label><input id="db-name" class="mono" placeholder="school_db" value="school_db"/></div>
+      <div class="grid2">
+        <div class="field"><label>Username *</label><input id="db-user" class="mono" placeholder="school_admin" value="school_admin"/></div>
+        <div class="field"><label>Password *</label><input type="password" id="db-pass" value="••••••••"/></div>
+      </div>
+      <div class="tog-row">
+        <div><div style="font-size:13px;font-weight:500">SSL activé</div><div style="font-size:11px;color:var(--t3)">Chiffrement en transit obligatoire</div></div>
+        <label class="tog"><input type="checkbox" id="db-ssl" checked/><span class="tog-sl"></span></label>
+      </div>
+      <div class="sec-lbl"><i class="ti ti-plug" style="font-size:12px"></i>Test de connexion</div>
+      <button class="btn btn-s btn-w" id="test-btn" onclick="R.testConn()"><i class="ti ti-plug-connected"></i> Tester la connexion</button>
+      <div id="conn-res"></div>
+      <div id="conn-details" class="hidden"><div class="conn-grid" id="conn-checks"></div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-s" onclick="regPrev()"><i class="ti ti-arrow-left"></i> Retour</button>
+      <button class="btn btn-p" onclick="regNext()">Paiement <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div id="rs3" class="hidden fade-in">
+    <div class="card">
+      <div class="card-icon" style="background:var(--surf2)"><i class="ti ti-credit-card" style="font-size:18px;color:var(--t2)"></i></div>
+      <div class="card-title">Moyen de paiement</div>
+      <div class="card-sub">Premier mois facturé à la validation. Résiliable à tout moment.</div>
+      <div class="pay-grid">
+        <div class="pay-c sel" id="py-carte" onclick="selPay('carte')"><i class="ti ti-credit-card"></i><div class="pay-nm">Carte</div><div class="pay-sb">Visa · Mastercard</div></div>
+        <div class="pay-c" id="py-sepa" onclick="selPay('sepa')"><i class="ti ti-building-bank"></i><div class="pay-nm">RIB / SEPA</div><div class="pay-sb">Virement SEPA</div></div>
+        <div class="pay-c" id="py-mobile" onclick="selPay('mobile')"><i class="ti ti-device-mobile"></i><div class="pay-nm">Mobile Money</div><div class="pay-sb">Wave · CinetPay</div></div>
+      </div>
+      <div id="py-carte-f" class="ts on">
+        <div class="field"><label>Numéro de carte</label><input class="mono" placeholder="4242 4242 4242 4242" maxlength="19"/></div>
+        <div class="grid3"><div class="field"><label>Expiration</label><input placeholder="MM/AA" maxlength="5"/></div><div class="field"><label>CVV</label><input placeholder="123" maxlength="4"/></div><div class="field"><label>Titulaire</label><input placeholder="NOM PRÉNOM"/></div></div>
+      </div>
+      <div id="py-sepa-f" class="ts">
+        <div class="field"><label>IBAN</label><input class="mono" placeholder="FR76 3000 6000 0112 3456 7890 189"/></div>
+        <div class="grid2"><div class="field"><label>BIC</label><input class="mono" placeholder="BNPAFRPPXXX"/></div><div class="field"><label>Titulaire</label><input placeholder="École Les Baobabs"/></div></div>
+      </div>
+      <div id="py-mobile-f" class="ts">
+        <div class="field"><label>Opérateur</label><select><option>Wave CI</option><option>Wave SN</option><option>CinetPay CI</option><option>MTN MoMo</option><option>Orange Money</option></select></div>
+        <div class="field"><label>Numéro</label><input type="tel" placeholder="+225 07 00 00 00 00"/></div>
+        <div class="box box-info"><i class="ti ti-info-circle"></i> Code OTP envoyé sur ce numéro pour valider.</div>
+      </div>
+      <div style="margin-top:.85rem;background:var(--surf2);border-radius:var(--rad);padding:11px 14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span style="color:var(--t2)">Plan <span id="plan-recap">Standard</span></span><span id="price-recap" style="font-weight:500">9 000 XOF</span></div>
+        <div style="font-size:11px;color:var(--t3)">Facturation mensuelle · HT</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-s" onclick="regPrev()"><i class="ti ti-arrow-left"></i> Retour</button>
+      <button class="btn btn-g" onclick="R.doProvision()"><i class="ti ti-rocket"></i> Valider & provisionner</button>
+    </div>
+  </div>
+
+  <div id="rs4" class="hidden fade-in">
+    <div class="card">
+      <div class="card-icon" style="background:var(--surf2)"><i class="ti ti-settings-automation" style="font-size:18px;color:var(--t2)"></i></div>
+      <div class="card-title">Provisioning en cours…</div>
+      <div class="card-sub">BullMQ traite votre demande de façon asynchrone.</div>
+      <div id="prov-list"></div>
+      <div id="prov-success" class="hidden" style="text-align:center;padding:1.25rem .5rem">
+        <div style="width:56px;height:56px;background:var(--gl);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .85rem"><i class="ti ti-check" style="font-size:24px;color:var(--gm)"></i></div>
+        <div style="font-size:17px;font-weight:600;margin-bottom:.3rem">Votre école est prête !</div>
+        <div style="font-size:12px;color:var(--t2);margin-bottom:1rem">Votre espace a été créé et configuré avec succès.</div>
+        <div class="code-box" id="final-code">ELB-2847</div>
+        <div style="font-size:11px;color:var(--t3);margin-bottom:.85rem">Code établissement — partagez-le avec vos membres</div>
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:1rem">
+          <span class="bdg bdg-g"><i class="ti ti-shield-check"></i> RBAC PostgreSQL actif</span>
+          <span class="bdg bdg-b"><i class="ti ti-globe"></i> Sous-domaine configuré</span>
+          <span id="bd-badge" class="bdg bdg-p hidden"><i class="ti ti-database"></i> BD dédiée isolée</span>
+        </div>
+        <div class="box box-info"><i class="ti ti-mail"></i> Email de confirmation envoyé à <strong id="final-email">benifortunat@gmail.com</strong></div>
+        <button class="btn btn-p btn-w" style="margin-top:.85rem" onclick="afterProvision()"><i class="ti ti-login"></i> Aller à la connexion</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 1 — CONNEXION ══════════════════════════════════════════ -->
+<div id="p1" class="page">
+  <div class="card">
+    <div class="card-icon" style="background:var(--surf2)"><i class="ti ti-lock" style="font-size:18px;color:var(--t2)"></i></div>
+    <div class="card-title">Connexion</div>
+    <div class="card-sub">Email + code établissement + mot de passe. Le rôle est détecté automatiquement.</div>
+    <div class="field"><label>Email *</label><input id="l-email" value="benifortunat@gmail.com"/></div>
+    <div class="field"><label>Code établissement *</label><input id="l-code" class="mono" style="letter-spacing:2px;font-size:14px" placeholder="ELB-XXXX"/></div>
+    <div class="field"><label>Mot de passe *</label><input type="password" id="l-pass" value="Admin2025!"/></div>
+    <button class="btn btn-p btn-w" style="margin-top:.5rem" onclick="G.doLogin()"><i class="ti ti-login"></i> Se connecter</button>
+    <div id="l-result"></div>
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--bdr)">
+      <div style="font-size:11px;font-weight:500;color:var(--t3);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.5px">Simuler une connexion</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap" id="sim-btns"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 2 — ADMIN TENANT ══════════════════════════════════════════ -->
+<div id="p2" class="page">
+  <div class="dash-hd">
+    <div class="dash-av" style="background:var(--gl);color:var(--g)">BF</div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:600">Bénédicte Fortunat</div><div style="font-size:11px;color:var(--t2)">benifortunat@gmail.com · <span id="a-code-disp" class="mono" style="font-size:11px;color:var(--gm)">ELB-2847</span></div></div>
+    <span class="bdg bdg-b"><i class="ti ti-shield-check"></i> Admin tenant</span>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-n" id="st-dir">0</div><div class="stat-l">Directeurs</div></div>
+    <div class="stat"><div class="stat-n" id="st-pro">0</div><div class="stat-l">Proviseurs</div></div>
+    <div class="stat"><div class="stat-n" id="st-ens">0</div><div class="stat-l">Enseignants</div></div>
+    <div class="stat"><div class="stat-n" id="st-elv">0</div><div class="stat-l">Élèves</div></div>
+  </div>
+  <div class="card">
+    <div class="tabs" id="admin-tabs">
+      <div class="tab on" onclick="adminTab('add')"><i class="ti ti-user-plus" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Ajouter un rôle</div>
+      <div class="tab" onclick="adminTab('list')"><i class="ti ti-users" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Tous les membres</div>
+      <div class="tab" onclick="adminTab('types')"><i class="ti ti-settings" style="font-size:13px;vertical-align:-2px;margin-right:3px"></i>Types d'établ.</div>
+    </div>
+
+    <!-- TAB: AJOUTER -->
+    <div id="at-add" class="ts on">
+      <div class="box box-info"><i class="ti ti-info-circle"></i> Seul l'admin peut créer des <strong>Directeurs</strong> (Présco/Primaire) et des <strong>Proviseurs</strong> (Collège/Lycée).</div>
+      <div class="grid2" style="margin-top:.7rem">
+        <div class="field"><label>Rôle *</label>
+          <select id="add-role" onchange="G.checkRoleVsEtab()">
+            <option value="directeur">Directeur</option>
+            <option value="proviseur">Proviseur</option>
+          </select>
+        </div>
+        <div class="field"><label>Compatibilité</label><div id="role-compat" class="box box-ok" style="margin:0;padding:6px 9px;font-size:11px">✓ Directeur → Présco/Primaire</div></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Prénom & Nom *</label><input id="add-fullnom" placeholder="Adjoua Koffi"/></div>
+        <div class="field"><label>Email *</label><input id="add-email" placeholder="adjoua@lesbaobabs.ci"/></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Téléphone</label><input id="add-tel" placeholder="+225 07 00 00 00"/></div>
+        <div class="field"><label>Sexe</label><select id="add-sexe"><option>Femme</option><option>Homme</option></select></div>
+      </div>
+      <button class="btn btn-p" onclick="G.addAdminRole()"><i class="ti ti-user-check"></i> Créer compte + envoyer email</button>
+      <div id="add-res"></div>
+    </div>
+
+    <!-- TAB: MEMBRES (catégorisé) -->
+    <div id="at-list" class="ts">
+      <div id="member-list-wrap">
+        <div style="font-size:12px;color:var(--t3);padding:8px 0;text-align:center">Aucun membre. Commencez par ajouter un directeur ou proviseur.</div>
+      </div>
+    </div>
+
+    <!-- TAB: TYPES -->
+    <div id="at-types" class="ts">
+      <div style="font-size:12px;color:var(--t2);margin-bottom:.7rem">Types d'établissements actifs pour ce tenant :</div>
+      <div class="etab-wrap" id="admin-etab-chips">
+        <div class="etab-chip on" onclick="G.togAdminEtab(this,'prescolaire')"><i class="ti ti-baby-carriage"></i> Préscolaire</div>
+        <div class="etab-chip on" onclick="G.togAdminEtab(this,'primaire')"><i class="ti ti-school"></i> Primaire</div>
+        <div class="etab-chip" onclick="G.togAdminEtab(this,'college')"><i class="ti ti-building"></i> Collège</div>
+        <div class="etab-chip" onclick="G.togAdminEtab(this,'lycee')"><i class="ti ti-building-arch"></i> Lycée</div>
+      </div>
+      <div id="admin-etab-info" class="box box-gray" style="margin-top:.5rem"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 3 — DIRECTEUR ══════════════════════════════════════════ -->
+<div id="p3" class="page">
+  <div class="dash-hd">
+    <div class="dash-av" style="background:var(--gl);color:var(--g)" id="dir-av">AK</div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:600" id="dir-name">Adjoua Koffi</div><div style="font-size:11px;color:var(--t2)" id="dir-email-disp">directeur@lesbaobabs.ci</div></div>
+    <span class="bdg bdg-g"><i class="ti ti-school"></i> Directeur · Présco/Primaire</span>
+  </div>
+  <div id="dir-pw-warn" class="box box-warn" style="margin-bottom:.85rem"><i class="ti ti-lock"></i> <strong>Première connexion</strong> — définissez votre nouveau mot de passe.
+    <div style="display:flex;gap:6px;margin-top:6px"><input type="password" id="dir-newpw" placeholder="Nouveau mot de passe" style="flex:1;font-size:12px"/><button class="btn btn-p btn-sm" onclick="dirUnlock()">Confirmer</button></div>
+  </div>
+  <div id="dir-main" class="hidden">
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-n" id="dir-st-ens">0</div><div class="stat-l">Enseignants</div></div>
+      <div class="stat"><div class="stat-n" id="dir-st-elv">0</div><div class="stat-l">Élèves</div></div>
+      <div class="stat"><div class="stat-n" id="dir-st-par">0</div><div class="stat-l">Parents</div></div>
+      <div class="stat"><div class="stat-n">3</div><div class="stat-l">Classes</div></div>
+    </div>
+    <div class="card">
+      <div class="tabs" id="dir-tabs">
+        <div class="tab on" onclick="dirTab('ens')"><i class="ti ti-chalkboard" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Enseignants</div>
+        <div class="tab" onclick="dirTab('elv')"><i class="ti ti-user-circle" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Élèves & parents</div>
+        <div class="tab" onclick="dirTab('cls')"><i class="ti ti-layout-grid" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Classes</div>
+      </div>
+
+      <!-- ENSEIGNANTS -->
+      <div id="dt-ens" class="ts on">
+        <div class="box box-info" style="margin-bottom:.7rem"><i class="ti ti-info-circle"></i> Le directeur peut ajouter des <strong>Enseignants</strong> seulement (pas censeur ni éducateur).</div>
+        <div class="grid2"><div class="field"><label>Prénom & Nom *</label><input id="d-e-nom" placeholder="Mariam Coulibaly"/></div><div class="field"><label>Email *</label><input id="d-e-email" placeholder="mariam@lesbaobabs.ci"/></div></div>
+        <div class="grid2"><div class="field"><label>Matière</label><input id="d-e-mat" placeholder="Mathématiques"/></div><div class="field"><label>Classe attribuée</label><select id="d-e-cls"><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>GS (Présco)</option></select></div></div>
+        <button class="btn btn-p" onclick="G.dirAddEns()"><i class="ti ti-user-plus"></i> Enregistrer + créer compte</button>
+        <div id="d-e-res"></div>
+        <div id="d-e-list" style="margin-top:.85rem"></div>
+      </div>
+
+      <!-- ÉLÈVES & PARENTS — Présco/Primaire : pas de compte élève -->
+      <div id="dt-elv" class="ts">
+        <!-- Bannière type présco/primaire -->
+        <div class="type-banner type-banner-presco">
+          <i class="ti ti-school"></i>
+          <div>
+            <div style="font-weight:600;font-size:12px">Établissement Préscolaire / Primaire</div>
+            <div style="font-size:11px;opacity:.85;margin-top:1px">L'élève est inscrit et ajouté à la classe <strong>sans compte de connexion</strong>. Seul le parent reçoit les identifiants d'accès.</div>
+          </div>
+        </div>
+
+        <div class="box box-info" style="margin-bottom:.7rem">
+          <i class="ti ti-info-circle"></i> L'enregistrement d'un élève crée automatiquement le <strong>compte parent uniquement</strong>. Si l'email parent existe déjà (parent multi-enfants), le compte est réutilisé et l'enfant est rattaché.
+        </div>
+
+        <!-- Informations élève -->
+        <div class="sec-lbl" style="margin-top:0"><i class="ti ti-user" style="font-size:11px"></i>Informations élève</div>
+        <div class="grid2">
+          <div class="field"><label>Prénom & Nom élève *</label><input id="d-elv-nom" placeholder="Aya Diallo"/></div>
+          <div class="field"><label>Classe *</label><select id="d-elv-cls"><option>CP1</option><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option><option>GS (Présco)</option></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Date de naissance</label><input type="date" id="d-elv-dob" value="2017-03-15"/></div>
+          <div class="field"><label>Sexe</label><select><option>Fille</option><option>Garçon</option></select></div>
+        </div>
+
+        <!-- Note : pas de compte élève -->
+        <div class="box box-warn" style="margin-bottom:.7rem">
+          <i class="ti ti-info-circle"></i> <strong>Aucun compte élève ne sera créé.</strong> L'élève est enregistré dans le système et affecté à sa classe, mais ne dispose pas d'identifiants de connexion. Le parent accède aux informations de l'enfant via son propre compte.
+        </div>
+
+        <!-- Informations parent -->
+        <div class="form-divider"><span class="form-divider-label">Informations parent / tuteur</span></div>
+        <div class="box box-gray" style="margin-bottom:.6rem;font-size:11px">
+          <i class="ti ti-key"></i> <strong>Les identifiants de connexion sont envoyés au parent.</strong> Email + code établissement + mot de passe temporaire.
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Prénom & Nom parent *</label><input id="d-par-nom" placeholder="Koné Diallo"/></div>
+          <div class="field"><label>Email parent *</label><input id="d-par-email" placeholder="kone.diallo@gmail.com"/></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Téléphone parent</label><input id="d-par-tel" placeholder="+225 07 00 00 00"/></div>
+          <div class="field"><label>Lien</label><select id="d-par-lien"><option>Père</option><option>Mère</option><option>Tuteur/Tutrice</option></select></div>
+        </div>
+        <button class="btn btn-p" onclick="G.dirAddElv()"><i class="ti ti-user-plus"></i> Inscrire élève + créer compte parent</button>
+        <div id="d-elv-res"></div>
+        <div id="d-elv-list" style="margin-top:.85rem"></div>
+      </div>
+
+      <!-- CLASSES -->
+      <div id="dt-cls" class="ts">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;text-align:center"><div style="font-weight:600;font-size:14px">CP1</div><div style="font-size:11px;color:var(--t3)" id="cls-cp1">0 élèves</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;text-align:center"><div style="font-weight:600;font-size:14px">CE2</div><div style="font-size:11px;color:var(--t3)">24 élèves</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;text-align:center"><div style="font-weight:600;font-size:14px">GS</div><div style="font-size:11px;color:var(--t3)">18 élèves</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 4 — PROVISEUR ══════════════════════════════════════════ -->
+<div id="p4" class="page">
+  <div class="dash-hd">
+    <div class="dash-av" style="background:var(--al);color:var(--a)" id="pro-av">IS</div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:600" id="pro-name">Ibrahima Sow</div><div style="font-size:11px;color:var(--t2)" id="pro-email-disp">proviseur@lesbaobabs.ci</div></div>
+    <span class="bdg bdg-a"><i class="ti ti-building"></i> Proviseur · Collège/Lycée</span>
+  </div>
+  <div id="pro-pw-warn" class="box box-warn" style="margin-bottom:.85rem"><i class="ti ti-lock"></i> <strong>Première connexion</strong> — définissez votre nouveau mot de passe.
+    <div style="display:flex;gap:6px;margin-top:6px"><input type="password" id="pro-newpw" placeholder="Nouveau mot de passe" style="flex:1;font-size:12px"/><button class="btn btn-p btn-sm" onclick="proUnlock()">Confirmer</button></div>
+  </div>
+  <div id="pro-main" class="hidden">
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-n" id="pro-st-staff">0</div><div class="stat-l">Staff</div></div>
+      <div class="stat"><div class="stat-n" id="pro-st-elv">0</div><div class="stat-l">Élèves</div></div>
+      <div class="stat"><div class="stat-n" id="pro-st-par">0</div><div class="stat-l">Parents</div></div>
+      <div class="stat"><div class="stat-n">4</div><div class="stat-l">Classes</div></div>
+    </div>
+    <div class="card">
+      <div class="tabs" id="pro-tabs">
+        <div class="tab on" onclick="proTab('staff')"><i class="ti ti-briefcase" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Staff</div>
+        <div class="tab" onclick="proTab('elv')"><i class="ti ti-user-circle" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Élèves & parents</div>
+        <div class="tab" onclick="proTab('cls')"><i class="ti ti-layout-grid" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Classes</div>
+      </div>
+
+      <!-- STAFF -->
+      <div id="pt-staff" class="ts on">
+        <div class="box box-info" style="margin-bottom:.7rem"><i class="ti ti-info-circle"></i> Le proviseur peut ajouter <strong>Censeur</strong>, <strong>Éducateur</strong> et <strong>Enseignant</strong>.</div>
+        <div class="grid2"><div class="field"><label>Rôle *</label><select id="p-staff-role"><option value="censeur">Censeur</option><option value="educateur">Éducateur</option><option value="enseignant">Enseignant</option></select></div><div class="field"><label>Prénom & Nom *</label><input id="p-s-nom" placeholder="Fatoumata Traoré"/></div></div>
+        <div class="grid2"><div class="field"><label>Email *</label><input id="p-s-email" placeholder="ftraore@lesbaobabs.ci"/></div><div class="field"><label>Matière / Fonction</label><input id="p-s-mat" placeholder="Physique-Chimie"/></div></div>
+        <button class="btn btn-p" onclick="G.proAddStaff()"><i class="ti ti-user-plus"></i> Créer compte + envoyer email</button>
+        <div id="p-s-res"></div>
+        <div id="p-s-list" style="margin-top:.85rem"></div>
+      </div>
+
+      <!-- ÉLÈVES — Collège/Lycée : compte élève avec email + téléphone -->
+      <div id="pt-elv" class="ts">
+        <!-- Bannière type secondaire -->
+        <div class="type-banner type-banner-secondaire">
+          <i class="ti ti-building"></i>
+          <div>
+            <div style="font-weight:600;font-size:12px">Établissement Collège / Lycée</div>
+            <div style="font-size:11px;opacity:.85;margin-top:1px">L'élève reçoit ses <strong>propres identifiants de connexion</strong> par email et/ou SMS. Le parent reçoit également un accès à son espace.</div>
+          </div>
+        </div>
+
+        <div class="box box-info" style="margin-bottom:.7rem">
+          <i class="ti ti-info-circle"></i> Élève + parent créés simultanément. Si l'email parent existe déjà (enfant au primaire inscrit par le directeur), le système réutilise le compte parent existant et lie le nouvel enfant via <span class="mono" style="font-size:10px">parent_children</span>.
+        </div>
+
+        <!-- Informations élève -->
+        <div class="sec-lbl" style="margin-top:0"><i class="ti ti-user" style="font-size:11px"></i>Informations élève</div>
+        <div class="grid2">
+          <div class="field"><label>Prénom & Nom élève *</label><input id="p-elv-nom" placeholder="Ibrahim Koné"/></div>
+          <div class="field"><label>Classe *</label><select id="p-elv-cls"><option>6ème</option><option>5ème</option><option>4ème</option><option>3ème</option><option>2nde</option><option>1ère</option><option>Terminale</option></select></div>
+        </div>
+        <!-- CHAMPS EMAIL + TÉLÉPHONE ÉLÈVE (spécifique collège/lycée) -->
+        <div class="grid2">
+          <div class="field">
+            <label>Email élève *</label>
+            <input id="p-elv-email" type="email" placeholder="ibrahim.kone@gmail.com"/>
+            <div class="hint">Les identifiants sont envoyés à cet email</div>
+          </div>
+          <div class="field">
+            <label>Téléphone élève</label>
+            <input id="p-elv-tel" type="tel" placeholder="+225 07 11 22 33"/>
+            <div class="hint">SMS de confirmation (optionnel)</div>
+          </div>
+        </div>
+
+        <!-- Informations parent -->
+        <div class="form-divider"><span class="form-divider-label">Informations parent / tuteur</span></div>
+        <div class="box box-gray" style="margin-bottom:.6rem;font-size:11px">
+          <i class="ti ti-key"></i> Le parent reçoit également ses identifiants et peut suivre cet enfant via son tableau de bord.
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Email parent *</label><input id="p-par-email" placeholder="kone.diallo@gmail.com"/></div>
+          <div class="field"><label>Téléphone parent</label><input id="p-par-tel" placeholder="+225 07 00 00 00"/></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Nom parent *</label><input id="p-par-nom" placeholder="Koné Diallo"/></div>
+          <div class="field"><label>Lien</label><select id="p-par-lien"><option>Père</option><option>Mère</option><option>Tuteur/Tutrice</option></select></div>
+        </div>
+        <button class="btn btn-p" onclick="G.proAddElv()"><i class="ti ti-user-plus"></i> Créer comptes élève + parent</button>
+        <div id="p-elv-res"></div>
+        <div id="p-elv-list" style="margin-top:.85rem"></div>
+      </div>
+
+      <!-- CLASSES -->
+      <div id="pt-cls" class="ts">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;text-align:center"><div style="font-weight:600;font-size:14px">6ème</div><div style="font-size:11px;color:var(--t3)" id="cls-6">0 élèves</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;text-align:center"><div style="font-weight:600;font-size:14px">4ème</div><div style="font-size:11px;color:var(--t3)">28 élèves</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;text-align:center"><div style="font-weight:600;font-size:14px">2nde</div><div style="font-size:11px;color:var(--t3)">31 élèves</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;text-align:center"><div style="font-weight:600;font-size:14px">Tle</div><div style="font-size:11px;color:var(--t3)">27 élèves</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 5 — CENSEUR & EDUCATEUR ══════════════════════════════════════════ -->
+<div id="p5" class="page">
+  <div class="card" style="margin-bottom:.85rem">
+    <div class="tabs" id="ce-tabs">
+      <div class="tab on" onclick="ceTab('censeur')"><i class="ti ti-gavel" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Censeur</div>
+      <div class="tab" onclick="ceTab('educateur')"><i class="ti ti-heart" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i>Éducateur</div>
+    </div>
+    <div id="ce-censeur" class="ts on">
+      <div class="dash-hd" style="border:none;padding:0;box-shadow:none;margin-bottom:.85rem">
+        <div class="dash-av" style="background:var(--al);color:var(--a)" id="cens-av">FT</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600" id="cens-name">Fatoumata Traoré</div><div style="font-size:11px;color:var(--t2)" id="cens-email-disp">censeur@lesbaobabs.ci</div></div>
+        <span class="bdg bdg-a"><i class="ti ti-gavel"></i> Censeur</span>
+      </div>
+      <div id="cens-pw-warn" class="box box-warn"><i class="ti ti-lock"></i> Première connexion — changez votre mot de passe.
+        <div style="display:flex;gap:6px;margin-top:6px"><input type="password" id="cens-npw" placeholder="Nouveau mot de passe" style="flex:1;font-size:12px"/><button class="btn btn-p btn-sm" onclick="censUnlock()">Confirmer</button></div>
+      </div>
+      <div id="cens-main" class="hidden">
+        <div class="grid2" style="margin-bottom:.7rem">
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px"><div style="font-size:11px;color:var(--t3)">Absences aujourd'hui</div><div style="font-size:20px;font-weight:600">12</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px"><div style="font-size:11px;color:var(--t3)">Incidents ce mois</div><div style="font-size:20px;font-weight:600;color:var(--am)">3</div></div>
+        </div>
+        <div class="box box-gray"><i class="ti ti-database"></i> JWT décodé : rôle=<strong>censeur</strong> · scope=collège/lycée · trigger RBAC PostgreSQL validé</div>
+        <div style="margin-top:.7rem">
+          <div class="sec-lbl" style="margin-top:0"><i class="ti ti-bell" style="font-size:12px"></i>Alertes récentes</div>
+          <div class="tl">
+            <div class="tl-item"><div class="tl-dot" style="background:var(--rm)"></div><div class="tl-line"></div><div><div style="font-size:12px;color:var(--t1)">Ibrahim Koné — 3 absences non justifiées</div><div style="font-size:11px;color:var(--t3)">6ème A · Aujourd'hui</div></div></div>
+            <div class="tl-item"><div class="tl-dot"></div><div class="tl-line"></div><div><div style="font-size:12px;color:var(--t1)">Conseil de discipline — 2 convocations</div><div style="font-size:11px;color:var(--t3)">Cette semaine</div></div></div>
+            <div class="tl-item"><div class="tl-dot"></div><div><div style="font-size:12px;color:var(--t1)">Rapport mensuel généré</div><div style="font-size:11px;color:var(--t3)">Mai 2025</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="ce-educateur" class="ts">
+      <div class="dash-hd" style="border:none;padding:0;box-shadow:none;margin-bottom:.85rem">
+        <div class="dash-av" style="background:var(--pl);color:var(--p)" id="educ-av">KS</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600" id="educ-name">Kouamé Soro</div><div style="font-size:11px;color:var(--t2)" id="educ-email-disp">educateur@lesbaobabs.ci</div></div>
+        <span class="bdg bdg-p"><i class="ti ti-heart"></i> Éducateur</span>
+      </div>
+      <div id="educ-pw-warn" class="box box-warn"><i class="ti ti-lock"></i> Première connexion — changez votre mot de passe.
+        <div style="display:flex;gap:6px;margin-top:6px"><input type="password" id="educ-npw" placeholder="Nouveau mot de passe" style="flex:1;font-size:12px"/><button class="btn btn-p btn-sm" onclick="educUnlock()">Confirmer</button></div>
+      </div>
+      <div id="educ-main" class="hidden">
+        <div class="grid2" style="margin-bottom:.7rem">
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px"><div style="font-size:11px;color:var(--t3)">Élèves suivis</div><div style="font-size:20px;font-weight:600">45</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:10px"><div style="font-size:11px;color:var(--t3)">Rdv cette semaine</div><div style="font-size:20px;font-weight:600;color:var(--pm)">4</div></div>
+        </div>
+        <div class="box box-gray"><i class="ti ti-database"></i> JWT décodé : rôle=<strong>educateur</strong> · scope=collège/lycée · trigger RBAC validé</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 6 — ENSEIGNANT ══════════════════════════════════════════ -->
+<div id="p6" class="page">
+  <div class="dash-hd">
+    <div class="dash-av" style="background:var(--bl);color:var(--b)" id="ens-av">MC</div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:600" id="ens-name">Mariam Coulibaly</div><div style="font-size:11px;color:var(--t2)" id="ens-email-disp">mariam@lesbaobabs.ci</div></div>
+    <span class="bdg bdg-b"><i class="ti ti-chalkboard"></i> Enseignant</span>
+  </div>
+  <div id="ens-pw-warn" class="box box-warn" style="margin-bottom:.85rem"><i class="ti ti-lock"></i> Première connexion — définissez votre nouveau mot de passe.
+    <div style="display:flex;gap:6px;margin-top:6px"><input type="password" id="ens-npw" placeholder="Nouveau mot de passe" style="flex:1;font-size:12px"/><button class="btn btn-p btn-sm" onclick="ensUnlock()">Confirmer</button></div>
+  </div>
+  <div id="ens-main" class="hidden">
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-n">3</div><div class="stat-l">Classes</div></div>
+      <div class="stat"><div class="stat-n">82</div><div class="stat-l">Élèves</div></div>
+      <div class="stat"><div class="stat-n">18</div><div class="stat-l">Notes à saisir</div></div>
+      <div class="stat"><div class="stat-n">2</div><div class="stat-l">Cours auj.</div></div>
+    </div>
+    <div class="card">
+      <div class="tabs" id="ens-tabs">
+        <div class="tab on" onclick="ensTab('notes')">Notes</div>
+        <div class="tab" onclick="ensTab('cours')">Cours du jour</div>
+      </div>
+      <div id="et-notes" class="ts on">
+        <div class="sec-lbl" style="margin-top:0"><i class="ti ti-pencil" style="font-size:12px"></i>Saisie des notes — CP1</div>
+        <div class="grid2"><div class="field"><label>Élève</label><select><option>Aya Diallo</option><option>Kouamé Bamba</option><option>Mariam Koné</option></select></div><div class="field"><label>Note /20</label><input type="number" placeholder="14" min="0" max="20"/></div></div>
+        <div class="field"><label>Matière</label><input placeholder="Mathématiques" value="Mathématiques"/></div>
+        <button class="btn btn-p btn-sm"><i class="ti ti-check"></i> Enregistrer note</button>
+      </div>
+      <div id="et-cours" class="ts">
+        <div class="tl">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-line"></div><div><div style="font-size:12px;font-weight:500">08h00 — CP1 · Mathématiques</div><div style="font-size:11px;color:var(--t3)">Salle 4 · 28 élèves</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--bm)"></div><div><div style="font-size:12px;font-weight:500">10h30 — CE2 · Mathématiques</div><div style="font-size:11px;color:var(--t3)">Salle 7 · 31 élèves</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="box box-gray"><i class="ti ti-database"></i> JWT : rôle=<strong>enseignant</strong> · scope=tous types · trigger RBAC validé</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 7 — ÉLÈVE ══════════════════════════════════════════ -->
+<div id="p7" class="page">
+  <div class="dash-hd">
+    <div class="dash-av" style="background:var(--gl);color:var(--g)" id="elv-av">AD</div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:600" id="elv-name">Aya Diallo</div><div style="font-size:11px;color:var(--t2)" id="elv-info-disp">CP1 · École Les Baobabs</div></div>
+    <span class="bdg bdg-g"><i class="ti ti-user-circle"></i> Élève</span>
+  </div>
+  <div id="elv-pw-warn" class="box box-warn" style="margin-bottom:.85rem"><i class="ti ti-lock"></i> Première connexion — définissez votre nouveau mot de passe.
+    <div style="display:flex;gap:6px;margin-top:6px"><input type="password" id="elv-npw" placeholder="Nouveau mot de passe" style="flex:1;font-size:12px"/><button class="btn btn-p btn-sm" onclick="elvUnlock()">Confirmer</button></div>
+  </div>
+  <div id="elv-main" class="hidden">
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-n" style="color:var(--gm)" id="elv-moy">14.2</div><div class="stat-l">Moy. générale</div></div>
+      <div class="stat"><div class="stat-n">2</div><div class="stat-l">Absences</div></div>
+      <div class="stat"><div class="stat-n">8</div><div class="stat-l">Matières</div></div>
+      <div class="stat"><div class="stat-n">1</div><div class="stat-l">Rang</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-lbl" style="margin-top:0"><i class="ti ti-clipboard-list" style="font-size:12px"></i>Dernières notes</div>
+      <div class="tl">
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-line"></div><div style="flex:1;display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:12px;font-weight:500">Mathématiques</div><div style="font-size:11px;color:var(--t3)">Contrôle · 18 mai</div></div><span class="bdg bdg-g">16/20</span></div></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--am)"></div><div class="tl-line"></div><div style="flex:1;display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:12px;font-weight:500">Français</div><div style="font-size:11px;color:var(--t3)">Dictée · 15 mai</div></div><span class="bdg bdg-a">12/20</span></div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div style="flex:1;display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:12px;font-weight:500">Sciences</div><div style="font-size:11px;color:var(--t3)">TP · 10 mai</div></div><span class="bdg bdg-g">15/20</span></div></div>
+      </div>
+      <div class="box box-gray" style="margin-top:.5rem"><i class="ti ti-database"></i> JWT : rôle=<strong>eleve</strong> · classe=<span id="elv-cls-jwt">6ème</span> · trigger RBAC validé</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PAGE 8 — PARENT ══════════════════════════════════════════ -->
+<div id="p8" class="page">
+  <div class="dash-hd">
+    <div class="dash-av" style="background:var(--surf2);color:var(--t2)">KD</div>
+    <div style="flex:1"><div style="font-size:14px;font-weight:600">Koné Diallo</div><div style="font-size:11px;color:var(--t2)">kone.diallo@gmail.com · <strong>1 compte</strong></div></div>
+    <span class="bdg bdg-n"><i class="ti ti-users"></i> Parent</span>
+  </div>
+  <div class="box box-info" style="margin-bottom:.85rem">
+    <i class="ti ti-database"></i> <strong>Architecture BD :</strong> <span class="mono" style="font-size:10px">users(id, email, role, tenant_id)</span> + <span class="mono" style="font-size:10px">parent_children(parent_id, child_id, establishment_id)</span><br>
+    UNIQUE(email) → empêche les doublons. Si un directeur et un proviseur inscrivent deux enfants du même parent avec le même email, la 2ème insertion déclenche <span class="mono" style="font-size:10px">ON CONFLICT(email) DO UPDATE</span> et lie le 2ème enfant au compte existant.
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:500;color:var(--t2);margin-bottom:.5rem">Mes enfants <span id="child-count" class="bdg bdg-n" style="margin-left:4px">0</span></div>
+    <div class="child-sw" id="child-sw"></div>
+    <div id="child-panels"></div>
+    <div id="no-children" class="box box-gray"><i class="ti ti-info-circle"></i> Aucun enfant lié. Enregistrez des élèves depuis le dashboard directeur ou proviseur.</div>
+  </div>
+  <div class="card card-sm">
+    <div class="sec-lbl" style="margin-top:0"><i class="ti ti-bell" style="font-size:12px"></i>Notifications récentes</div>
+    <div id="parent-notifs">
+      <div style="font-size:12px;color:var(--t3);padding:4px 0">Les notifications apparaîtront ici après l'inscription des enfants.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ════════════════════════════════════════ GLOBAL STATE ════════════════════════════════════════
+const S={
+  plan:'std', code:'',
+  etabs:['prescolaire','primaire'],
+  adminEtabs:['prescolaire','primaire'],
+  admEmail:'benifortunat@gmail.com',
+  members:[],
+  ensList:[],
+  elvList:[],    // présco/primaire — pas de compte (noAccount:true)
+  proElv:[],     // collège/lycée — ont un compte élève
+  proStaff:[],
+  parentMap:{},
+  currentNav:0, regStep:0,
+  regSteps:['rs0','rs1','rs3','rs4'],
+};
+const REG_STEPS_STD=['rs0','rs1','rs3','rs4'];
+const REG_STEPS_DED=['rs0','rs1','rs2','rs3','rs4'];
+const REG_LABELS_STD=['Plan','Établissement','Paiement','Provisioning'];
+const REG_LABELS_DED=['Plan','Établissement','Base de données','Paiement','Provisioning'];
+const AV_COLORS=[
+  ['#E4F3EC','#1A7A5A'],['#E6F0F8','#1A4F7A'],['#FDF3E3','#7A4F0F'],
+  ['#F0EBF8','#4A2D7A'],['#FBE8E8','#7A1A1A'],['#F0EEE9','#6B6860'],
+];
+const ETAB_NAMES={prescolaire:'Préscolaire',primaire:'Primaire',college:'Collège',lycee:'Lycée'};
+const BLACKLIST=['api','admin','www','auth','mail','cdn','root','app','support'];
+
+function randPw(pre){return pre+'#'+Math.floor(1000+Math.random()*9000)}
+function initials(n){return n.split(' ').filter(Boolean).map(p=>p[0]).join('').toUpperCase().slice(0,2)||'??'}
+function avClr(i){return AV_COLORS[i%AV_COLORS.length]}
+function notify(msg){
+  const el=document.getElementById('notify');
+  el.textContent=msg;el.classList.remove('hide');
+  clearTimeout(notify._t);
+  notify._t=setTimeout(()=>el.classList.add('hide'),2800);
+}
+
+// ════════════════════════════════════════ NAVIGATION ════════════════════════════════════════
+function navGo(n){
+  S.currentNav=n;
+  document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i===n));
+  document.querySelectorAll('.nav-sect').forEach((s,i)=>{s.classList.toggle('active',i===n);});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ════════════════════════════════════════ STEPPER ════════════════════════════════════════
+function buildStepper(){
+  const labels=S.plan==='ded'?REG_LABELS_DED:REG_LABELS_STD;
+  const el=document.getElementById('reg-stepper');
+  el.innerHTML=labels.map((l,i)=>`
+    <div class="sw" onclick="if(${i}<=${S.regStep})regGoStep(${i})">
+      <div class="sd ${i===S.regStep?'active':i<S.regStep?'done':''}">${i<S.regStep?'<i class="ti ti-check" style="font-size:10px"></i>':i+1}</div>
+      <div class="sl ${i<S.regStep?'done':''}"></div>
+      <div class="slbl ${i===S.regStep?'active':i<S.regStep?'done':''}">${l}</div>
+    </div>`).join('');
+  const pct=labels.length>1?Math.round(S.regStep/(labels.length-1)*100):0;
+  document.getElementById('reg-prog').style.width=pct+'%';
+}
+
+function showRegStep(n){
+  const steps=S.plan==='ded'?REG_STEPS_DED:REG_STEPS_STD;
+  REG_STEPS_DED.concat(REG_STEPS_STD).filter((v,i,a)=>a.indexOf(v)===i).forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.classList.add('hidden');el.classList.remove('fade-in');}
+  });
+  const id=steps[n];
+  if(id){const el=document.getElementById(id);if(el){el.classList.remove('hidden');void el.offsetWidth;el.classList.add('fade-in');}}
+  S.regStep=n;buildStepper();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function regNext(){showRegStep(S.regStep+1)}
+function regPrev(){if(S.regStep>0)showRegStep(S.regStep-1)}
+function regGoStep(n){showRegStep(n)}
+
+// ════════════════════════════════════════ REGISTRATION (R) ════════════════════════════════════════
+const R={
+  selPlan(p){
+    S.plan=p;
+    document.getElementById('plan-std').classList.toggle('sel',p==='std');
+    document.getElementById('plan-ded').classList.toggle('sel',p==='ded');
+    const note=document.getElementById('plan-note');
+    note.innerHTML=p==='ded'?'<i class="ti ti-database"></i> <strong>Base dédiée</strong> — une étape de configuration PostgreSQL sera ajoutée.':'<i class="ti ti-info-circle"></i> <strong>Standard</strong> — isolation RLS, aucune configuration BD requise.';
+    document.getElementById('plan-recap').textContent=p==='ded'?'Dédié':'Standard';
+    document.getElementById('price-recap').textContent=p==='ded'?'45 000 XOF':'9 000 XOF';
+    buildStepper();
+  },
+  togEtab(el,val){
+    const on=el.classList.contains('on');
+    if(on&&S.etabs.length<=1)return;
+    if(on){S.etabs=S.etabs.filter(v=>v!==val);el.classList.remove('on');}
+    else{S.etabs.push(val);el.classList.add('on');}
+    R.updateEtabInfo();
+  },
+  updateEtabInfo(){
+    const el=document.getElementById('r-etab-info');if(!el)return;
+    const roles=[];
+    if(S.etabs.includes('prescolaire')||S.etabs.includes('primaire'))roles.push('Directeur');
+    if(S.etabs.includes('college')||S.etabs.includes('lycee'))roles.push('Proviseur','Censeur','Éducateur');
+    roles.push('Enseignant','Élève','Parent');
+    el.textContent='Rôles disponibles : '+roles.join(' · ');
+  },
+  checkSub(v){
+    const el=document.getElementById('r-sub-st');if(!el)return;
+    if(!v){el.textContent='';return;}
+    if(BLACKLIST.includes(v.toLowerCase()))el.innerHTML='<span style="color:var(--rm)">✕ Sous-domaine réservé</span>';
+    else if(v.length<3)el.innerHTML='<span style="color:var(--rm)">✕ Minimum 3 caractères</span>';
+    else el.innerHTML='<span style="color:var(--gm)">✓ Disponible — '+v+'.eduplateforme.com</span>';
+  },
+  genCode(){
+    const sig=(document.getElementById('r-sig')?.value||'ELB').slice(0,5);
+    S.code=sig+'-'+Math.floor(1000+Math.random()*9000);
+  },
+  checkPw(v){
+    let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+    const lvl=[{w:'25%',c:'var(--rm)',t:'Très faible'},{w:'50%',c:'var(--am)',t:'Faible'},{w:'75%',c:'var(--am)',t:'Moyen'},{w:'100%',c:'var(--gm)',t:'Fort'}];
+    const l=lvl[Math.max(0,s-1)];
+    document.getElementById('r-pw-fill').style.width=v?l.w:'0';
+    document.getElementById('r-pw-fill').style.background=l.c;
+    document.getElementById('r-pw-lbl').textContent=v?l.t:'';
+    document.getElementById('r-pw-lbl').style.color=l.c;
+  },
+  validateIdent(){
+    const nom=document.getElementById('r-nom').value.trim();
+    const sig=document.getElementById('r-sig').value.trim();
+    const email=document.getElementById('r-adm-email').value.trim();
+    const pw=document.getElementById('r-pw').value;
+    const pw2=document.getElementById('r-pw2').value;
+    const cgu=document.getElementById('r-cgu').checked;
+    if(!nom||!sig)return alert('Nom et sigle requis.');
+    if(!email)return alert('Email administrateur requis.');
+    if(!pw||pw.length<6)return alert('Mot de passe trop court.');
+    if(pw!==pw2)return alert('Les mots de passe ne correspondent pas.');
+    if(!cgu)return alert('Acceptez les CGU pour continuer.');
+    S.admEmail=email;
+    R.genCode();
+    regNext();
+  },
+  testConn(){
+    const host=document.getElementById('db-host').value.trim();
+    const btn=document.getElementById('test-btn');
+    const res=document.getElementById('conn-res');
+    const det=document.getElementById('conn-details');
+    if(!host){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Saisissez un Host/IP.</div>';return;}
+    btn.disabled=true;btn.innerHTML='<i class="ti ti-loader" style="animation:spin .7s linear infinite"></i> Test…';
+    res.innerHTML='';det.classList.add('hidden');
+    const internal=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|localhost|127\./.test(host);
+    setTimeout(()=>{
+      btn.disabled=false;btn.innerHTML='<i class="ti ti-plug-connected"></i> Tester la connexion';
+      if(internal){res.innerHTML='<div class="box box-err"><i class="ti ti-alert-triangle"></i> SSRF bloqué — IP interne détectée.</div>';return;}
+      res.innerHTML='<div class="box box-ok"><i class="ti ti-check"></i> Connexion réussie — toutes les vérifications passées.</div>';
+      det.classList.remove('hidden');
+      document.getElementById('conn-checks').innerHTML=[
+        {l:'Connexion TCP',v:'OK'},{l:'PostgreSQL',v:'v15.3 ✓ ≥13'},
+        {l:'Permissions',v:'CREATE/ALTER/DROP'},{l:'SSL',v:document.getElementById('db-ssl').checked?'Actif':'Inactif'},
+      ].map(c=>`<div class="ci"><i class="ti ti-check" style="color:var(--gm)"></i><div><div style="font-size:10px;color:var(--t3)">${c.l}</div><div style="font-size:11px;font-weight:500;color:var(--g)">${c.v}</div></div></div>`).join('');
+    },1500);
+  },
+  doProvision(){
+    regNext();
+    const base=[
+      {l:'Création du tenant en base',i:'ti-database'},
+      {l:'Enregistrement sous-domaine DNS',i:'ti-world'},
+      {l:'Création compte administrateur',i:'ti-user-check'},
+      {l:'Installation trigger RBAC PostgreSQL',i:'ti-shield-check'},
+      {l:'Migration & seed initial',i:'ti-database-import'},
+      {l:'Configuration SSL & certificat',i:'ti-lock'},
+      {l:'Envoi email de confirmation',i:'ti-mail'},
+    ];
+    const extra=[
+      {l:'Vérification accès BD dédiée',i:'ti-plug-connected'},
+      {l:'Création base de données',i:'ti-database-plus'},
+      {l:'Migration schémas',i:'ti-database-import'},
+    ];
+    const tasks=S.plan==='ded'?[...extra,...base]:base;
+    const list=document.getElementById('prov-list');
+    list.innerHTML=tasks.map((t,i)=>`
+      <div class="prov-item" id="pi${i}">
+        <div class="pdot" id="pd${i}"></div>
+        <i class="ti ${t.i}" style="font-size:13px;color:var(--t3);flex-shrink:0"></i>
+        <span style="flex:1;font-size:12px">${t.l}</span>
+        <span class="pck" id="pc${i}">—</span>
+      </div>`).join('');
+    tasks.forEach((_,i)=>{
+      setTimeout(()=>{
+        if(i>0){document.getElementById('pd'+(i-1)).classList.replace('run','done');document.getElementById('pc'+(i-1)).textContent='✓ Fait';document.getElementById('pc'+(i-1)).classList.add('done');}
+        document.getElementById('pd'+i).classList.add('run');document.getElementById('pc'+i).textContent='En cours…';
+        if(i===tasks.length-1){setTimeout(()=>{
+          document.getElementById('pd'+i).classList.replace('run','done');
+          document.getElementById('pc'+i).textContent='✓ Fait';document.getElementById('pc'+i).classList.add('done');
+          R.showSuccess();
+        },800);}
+      },i*650+200);
+    });
+  },
+  showSuccess(){
+    document.getElementById('final-code').textContent=S.code;
+    document.getElementById('final-email').textContent=S.admEmail;
+    document.getElementById('a-code-disp').textContent=S.code;
+    if(S.plan==='ded')document.getElementById('bd-badge').classList.remove('hidden');
+    document.getElementById('prov-success').classList.remove('hidden');
+    showRegStep(S.plan==='ded'?4:3);
+    buildSimBtns();
+  },
+};
+
+// ════════════════════════════════════════ GLOBAL LOGIC (G) ════════════════════════════════════════
+const G={
+  doLogin(){
+    const email=document.getElementById('l-email').value.trim();
+    const code=document.getElementById('l-code').value.trim();
+    const res=document.getElementById('l-result');
+    if(!code||!email){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Email et code requis.</div>';return;}
+    res.innerHTML='<div style="font-size:12px;color:var(--t3);margin-top:6px"><i class="ti ti-loader" style="animation:spin .7s linear infinite;font-size:13px;vertical-align:-2px;margin-right:4px"></i>Vérification…</div>';
+    setTimeout(()=>{
+      const isAdmin=email===S.admEmail;
+      const member=S.members.find(m=>m.email===email);
+      const isParent=Object.keys(S.parentMap).includes(email);
+      // Élèves collège/lycée ont un compte — présco/primaire n'en ont pas
+      const isEleve=S.proElv.find(e=>e.email===email);
+      const isEns=[...S.ensList,...S.proStaff.filter(x=>x.role==='enseignant')].find(e=>e.email===email);
+      const isStaff=S.proStaff.find(x=>x.email===email&&(x.role==='censeur'||x.role==='educateur'));
+      let role,page;
+      if(isAdmin){role='Admin tenant';page=2;}
+      else if(member?.role==='directeur'){role='Directeur';page=3;}
+      else if(member?.role==='proviseur'){role='Proviseur';page=4;}
+      else if(isStaff?.role==='censeur'){role='Censeur';page=5;}
+      else if(isStaff?.role==='educateur'){role='Éducateur';page=5;}
+      else if(isEns){role='Enseignant';page=6;}
+      else if(isEleve){role='Élève';page=7;}
+      else if(isParent){role='Parent';page=8;}
+      else{res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Email non reconnu. Vérifiez vos identifiants.</div>';return;}
+      res.innerHTML=`<div class="box box-ok"><i class="ti ti-check"></i> JWT généré — rôle détecté : <strong>${role}</strong><br><span style="font-size:10px;font-family:var(--mono)">sub:"${email}" · role:"${role.toLowerCase().replace(/ /g,'_')}" · tenant:"${S.code}"</span><br><button class="btn btn-p btn-sm" style="margin-top:6px" onclick="navGo(${page})">Aller au dashboard →</button></div>`;
+    },900);
+  },
+
+  checkRoleVsEtab(){
+    const role=document.getElementById('add-role').value;
+    const el=document.getElementById('role-compat');if(!el)return;
+    const allowed=role==='directeur'?['prescolaire','primaire']:['college','lycee'];
+    const valid=allowed.some(t=>S.adminEtabs.includes(t));
+    el.className=valid?'box box-ok':'box box-err';
+    el.style.margin='0';el.style.padding='6px 9px';el.style.fontSize='11px';
+    el.innerHTML=valid?`✓ ${role.charAt(0).toUpperCase()+role.slice(1)} → ${allowed.filter(t=>S.adminEtabs.includes(t)).map(t=>ETAB_NAMES[t]).join('/')}`:`✕ Rôle incompatible avec les types actuels`;
+  },
+
+  addAdminRole(){
+    const role=document.getElementById('add-role').value;
+    const nom=document.getElementById('add-fullnom').value.trim();
+    const email=document.getElementById('add-email').value.trim();
+    const res=document.getElementById('add-res');
+    if(!nom||!email){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Nom et email requis.</div>';return;}
+    const allowed=role==='directeur'?['prescolaire','primaire']:['college','lycee'];
+    if(!allowed.some(t=>S.adminEtabs.includes(t))){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Ce rôle est incompatible avec les types d\'établissements actifs.</div>';return;}
+    const pw=randPw(role.charAt(0).toUpperCase());
+    S.members.push({role,nom,email,pw,init:initials(nom)});
+    G.refreshStats();G.refreshMemberList();buildSimBtns();
+    res.innerHTML=`<div class="box box-ok"><i class="ti ti-check"></i> Compte <strong>${role}</strong> créé pour ${nom}<br>Email envoyé → <strong>${email}</strong><br>Code : <span class="mono">${S.code}</span> · Mot de passe temporaire : <span class="mono">${pw}</span><br><span style="font-size:11px;opacity:.8">Premier login → changement de mot de passe obligatoire.</span></div>`;
+    if(role==='directeur'){document.getElementById('dir-name').textContent=nom;document.getElementById('dir-av').textContent=initials(nom);document.getElementById('dir-email-disp').textContent=email;}
+    if(role==='proviseur'){document.getElementById('pro-name').textContent=nom;document.getElementById('pro-av').textContent=initials(nom);document.getElementById('pro-email-disp').textContent=email;}
+    document.getElementById('add-fullnom').value='';document.getElementById('add-email').value='';
+    notify(`✓ Compte ${role} créé — email envoyé à ${email}`);
+  },
+
+  refreshStats(){
+    const cnt=r=>S.members.filter(m=>m.role===r).length;
+    document.getElementById('st-dir').textContent=cnt('directeur');
+    document.getElementById('st-pro').textContent=cnt('proviseur');
+    const ensCount=S.ensList.length+S.proStaff.filter(x=>x.role==='enseignant').length;
+    document.getElementById('st-ens').textContent=ensCount;
+    const elvCount=S.elvList.length+S.proElv.length;
+    document.getElementById('st-elv').textContent=elvCount;
+    document.getElementById('dir-st-ens').textContent=S.ensList.length;
+    document.getElementById('dir-st-elv').textContent=S.elvList.length;
+    document.getElementById('dir-st-par').textContent=Object.keys(S.parentMap).length;
+    document.getElementById('pro-st-staff').textContent=S.proStaff.length;
+    document.getElementById('pro-st-elv').textContent=S.proElv.length;
+    document.getElementById('pro-st-par').textContent=Object.keys(S.parentMap).length;
+    document.getElementById('child-count').textContent=Object.values(S.parentMap).reduce((a,p)=>a+p.children.length,0);
+  },
+
+  // ──────────────────────────────────────────────────────────────────────────────
+  // LISTE DES MEMBRES — catégorisée par rôle, filtrée selon les types d'établ.
+  // ──────────────────────────────────────────────────────────────────────────────
+  refreshMemberList(){
+    const wrap=document.getElementById('member-list-wrap');if(!wrap)return;
+    const hasPresco=S.adminEtabs.includes('prescolaire')||S.adminEtabs.includes('primaire');
+    const hasSecondary=S.adminEtabs.includes('college')||S.adminEtabs.includes('lycee');
+
+    // Définition des catégories à afficher
+    const cats=[];
+
+    if(hasPresco){
+      cats.push({
+        key:'directeur', label:'Directeurs', icon:'ti-school', iconBg:'var(--gl)', iconClr:'var(--g)',
+        badge:'bdg-g', badgeClr:'var(--gl)',
+        items:S.members.filter(m=>m.role==='directeur'),
+        renderItem:(m,i)=>G._memberRow(m.nom,m.email,m.init||initials(m.nom),'Directeur','bdg-g',i),
+      });
+    }
+    if(hasSecondary){
+      cats.push({
+        key:'proviseur', label:'Proviseurs', icon:'ti-building-arch', iconBg:'var(--al)', iconClr:'var(--a)',
+        badge:'bdg-a',
+        items:S.members.filter(m=>m.role==='proviseur'),
+        renderItem:(m,i)=>G._memberRow(m.nom,m.email,m.init||initials(m.nom),'Proviseur','bdg-a',i),
+      });
+      const ceItems=[...S.proStaff.filter(x=>x.role==='censeur'),...S.proStaff.filter(x=>x.role==='educateur')];
+      cats.push({
+        key:'ce', label:'Censeurs & Éducateurs', icon:'ti-gavel', iconBg:'var(--pl)', iconClr:'var(--p)',
+        badge:'bdg-p',
+        items:ceItems,
+        renderItem:(m,i)=>G._memberRow(m.nom,m.email,m.init||initials(m.nom),m.role.charAt(0).toUpperCase()+m.role.slice(1),'bdg-p',i),
+      });
+    }
+
+    // Enseignants (tous types)
+    const allEns=[...S.ensList,...S.proStaff.filter(x=>x.role==='enseignant')];
+    cats.push({
+      key:'enseignant', label:'Enseignants', icon:'ti-chalkboard', iconBg:'var(--bl)', iconClr:'var(--b)',
+      badge:'bdg-b',
+      items:allEns,
+      renderItem:(m,i)=>G._memberRow(m.nom,m.email,m.init||initials(m.nom),`Enseignant${m.cls?' · '+m.cls:''}${m.mat?' · '+m.mat:''}`.slice(0,40),'bdg-b',i),
+    });
+
+    // Élèves
+    const prescoElv=S.elvList; // pas de compte
+    const secondaryElv=S.proElv; // ont un compte
+    const allElv=[...prescoElv,...secondaryElv];
+    cats.push({
+      key:'eleve', label:'Élèves', icon:'ti-user-circle', iconBg:'var(--gl)', iconClr:'var(--g)',
+      badge:'bdg-g',
+      items:allElv,
+      renderItem:(m,i)=>{
+        const isNoAcc=m.noAccount;
+        const sub=`${m.cls}${isNoAcc?' · <span style="color:var(--a);font-size:10px"><i class="ti ti-lock" style="font-size:10px;vertical-align:-1px"></i> Pas de compte élève (présco/primaire)</span>':' · <span style="color:var(--g);font-size:10px"><i class="ti ti-check" style="font-size:10px;vertical-align:-1px"></i> Compte actif</span>'}`;
+        const [bg,fc]=avClr(i);
+        return`<div class="prow">
+          <div class="av" style="background:${bg};color:${fc}">${m.init||initials(m.nom)}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:500">${m.nom}</div>
+            <div style="font-size:11px;color:var(--t2)">${sub}</div>
+          </div>
+          <span class="bdg ${isNoAcc?'bdg-n':'bdg-g'}">${isNoAcc?'Inscrit':'Élève'}</span>
+        </div>`;
+      },
+    });
+
+    // Parents
+    const allParents=Object.values(S.parentMap);
+    cats.push({
+      key:'parent', label:'Parents', icon:'ti-users', iconBg:'var(--surf2)', iconClr:'var(--t2)',
+      badge:'bdg-n',
+      items:allParents,
+      renderItem:(m,i)=>{
+        const childCount=m.children?.length||0;
+        const [bg,fc]=avClr(i+2);
+        return`<div class="prow">
+          <div class="av" style="background:${bg};color:${fc}">${initials(m.nom)}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:500">${m.nom}</div>
+            <div style="font-size:11px;color:var(--t2)">${m.email}</div>
+          </div>
+          <span class="bdg bdg-n">${childCount} enfant${childCount>1?'s':''}</span>
+        </div>`;
+      },
+    });
+
+    const totalAll=[...S.members,...allEns,...allElv,...allParents].length;
+    if(totalAll===0){
+      wrap.innerHTML='<div style="font-size:12px;color:var(--t3);padding:12px 0;text-align:center"><i class="ti ti-users" style="font-size:16px;display:block;margin-bottom:4px"></i>Aucun membre. Commencez par ajouter un directeur ou proviseur.</div>';
+      return;
+    }
+
+    // Résumé global
+    let html=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+      <div style="font-size:11px;color:var(--t3)">${totalAll} membre${totalAll>1?'s':''} au total</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">`;
+    cats.forEach(c=>{if(c.items.length)html+=`<span class="bdg ${c.badge}">${c.label} ${c.items.length}</span>`;});
+    html+=`</div></div>`;
+
+    cats.forEach(c=>{
+      const count=c.items.length;
+      const uid='cat-'+c.key;
+      html+=`<div class="cat-block">
+        <div class="cat-hd" onclick="toggleCat('${uid}')">
+          <div class="cat-hd-left">
+            <div class="cat-hd-icon" style="background:${c.iconBg}"><i class="ti ${c.icon}" style="color:${c.iconClr}"></i></div>
+            <span class="cat-hd-name">${c.label}</span>
+            <span class="bdg ${c.badge}" style="margin-left:2px">${count}</span>
+          </div>
+          <i class="ti ti-chevron-down cat-hd-chevron${count?'':''}" id="${uid}-chev"></i>
+        </div>`;
+      if(count===0){
+        html+=`<div class="cat-body" id="${uid}-body"><div class="cat-empty"><i class="ti ti-minus" style="font-size:11px;color:var(--t3)"></i>Aucun membre dans cette catégorie</div></div>`;
+      } else {
+        html+=`<div class="cat-body" id="${uid}-body">${c.items.map((m,i)=>c.renderItem(m,i)).join('')}</div>`;
+      }
+      html+=`</div>`;
+    });
+
+    wrap.innerHTML=html;
+  },
+
+  _memberRow(nom,email,init,role,badge,i){
+    const [bg,fc]=avClr(i);
+    return`<div class="prow">
+      <div class="av" style="background:${bg};color:${fc}">${init}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500">${nom}</div>
+        <div style="font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${email}</div>
+      </div>
+      <span class="bdg ${badge}" style="white-space:nowrap;font-size:10px">${role}</span>
+    </div>`;
+  },
+
+  togAdminEtab(el,val){
+    const on=el.classList.contains('on');
+    if(on&&S.adminEtabs.length<=1)return;
+    if(on){S.adminEtabs=S.adminEtabs.filter(v=>v!==val);el.classList.remove('on');}
+    else{S.adminEtabs.push(val);el.classList.add('on');}
+    const roles=[];
+    if(S.adminEtabs.includes('prescolaire')||S.adminEtabs.includes('primaire'))roles.push('Directeur');
+    if(S.adminEtabs.includes('college')||S.adminEtabs.includes('lycee'))roles.push('Proviseur','Censeur','Éducateur');
+    roles.push('Enseignant','Élève','Parent');
+    const info=document.getElementById('admin-etab-info');
+    info.innerHTML=`<i class="ti ti-shield-check"></i> Types actifs : <strong>${S.adminEtabs.map(t=>ETAB_NAMES[t]).join(', ')}</strong> · Rôles : ${roles.join(' · ')}`;
+    G.checkRoleVsEtab();
+    G.refreshMemberList();
+  },
+
+  dirAddEns(){
+    const nom=document.getElementById('d-e-nom').value.trim();
+    const email=document.getElementById('d-e-email').value.trim();
+    const mat=document.getElementById('d-e-mat').value.trim()||'Matière';
+    const cls=document.getElementById('d-e-cls').value;
+    const res=document.getElementById('d-e-res');
+    if(!nom||!email){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Nom et email requis.</div>';return;}
+    const pw=randPw('Ens');
+    S.ensList.push({nom,email,mat,cls,init:initials(nom)});
+    G.refreshStats();G.refreshMemberList();
+    const i=S.ensList.length-1;const [bg,fc]=avClr(i);
+    const list=document.getElementById('d-e-list');
+    if(!list.querySelector('.prow-hd')){list.innerHTML='<div class="prow-hd" style="font-size:10px;font-weight:600;color:var(--t3);padding:4px 0;text-transform:uppercase;letter-spacing:.5px">Enseignants enregistrés</div>';}
+    list.innerHTML+=`<div class="prow"><div class="av" style="background:${bg};color:${fc}">${initials(nom)}</div><div style="flex:1"><div style="font-size:13px;font-weight:500">${nom}</div><div style="font-size:11px;color:var(--t2)">${email} · ${mat} · ${cls}</div></div><span class="bdg bdg-b">Enseignant</span></div>`;
+    res.innerHTML=`<div class="box box-ok"><i class="ti ti-check"></i> Compte créé · Email → <strong>${email}</strong><br>Code : <span class="mono">${S.code}</span> · Mot de passe temporaire : <span class="mono">${pw}</span></div>`;
+    buildSimBtns();document.getElementById('d-e-nom').value='';document.getElementById('d-e-email').value='';document.getElementById('d-e-mat').value='';
+    notify(`✓ Enseignant ${nom} enregistré`);
+  },
+
+  // ── PRÉSCO/PRIMAIRE : élève inscrit SANS compte, seul le parent a les accès ──
+  dirAddElv(){
+    const nom=document.getElementById('d-elv-nom').value.trim();
+    const cls=document.getElementById('d-elv-cls').value;
+    const pEmail=document.getElementById('d-par-email').value.trim().toLowerCase();
+    const pNom=document.getElementById('d-par-nom').value.trim();
+    const pTel=document.getElementById('d-par-tel').value.trim();
+    const pLien=document.getElementById('d-par-lien').value;
+    const res=document.getElementById('d-elv-res');
+    if(!nom||!pEmail){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Nom élève et email parent requis.</div>';return;}
+
+    const existing=S.parentMap[pEmail];
+    let parentMsg;
+    if(existing){
+      existing.children.push({nom,cls,type:'primaire',school:'École Les Baobabs',code:S.code,moy:'14.2',absences:2});
+      parentMsg=`<span style="color:var(--a)"><i class="ti ti-refresh" style="font-size:11px;vertical-align:-2px;margin-right:3px"></i><strong>Parent existant détecté</strong> — compte <span class="mono">${pEmail}</span> réutilisé. Enfant ajouté via <span class="mono">parent_children</span>.</span>`;
+    } else {
+      const parPw=randPw('Par');
+      S.parentMap[pEmail]={nom:pNom||'Parent',email:pEmail,pw:parPw,tel:pTel,children:[{nom,cls,type:'primaire',school:'École Les Baobabs',code:S.code,moy:'14.2',absences:2}]};
+      parentMsg=`Compte parent créé → <strong>${pEmail}</strong> · pw : <span class="mono">${parPw}</span>`;
+    }
+
+    // L'élève est inscrit mais N'A PAS de compte (noAccount:true)
+    S.elvList.push({nom,cls,email:null,noAccount:true,pEmail,init:initials(nom),type:'primaire'});
+    G.refreshStats();G.refreshParentView();G.refreshMemberList();buildSimBtns();
+
+    const i=S.elvList.length-1;const [bg,fc]=avClr(i);
+    const list=document.getElementById('d-elv-list');
+    list.innerHTML+=`<div class="prow">
+      <div class="av" style="background:${bg};color:${fc}">${initials(nom)}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${nom}</div>
+        <div style="font-size:11px;color:var(--t2)">${cls} · <span style="color:var(--a)"><i class="ti ti-lock" style="font-size:10px;vertical-align:-1px"></i> Pas de compte élève</span></div>
+      </div>
+      <span class="bdg bdg-n">Inscrit</span>
+    </div>`;
+    document.getElementById('cls-cp1').textContent=S.elvList.length+' élève'+(S.elvList.length>1?'s':'');
+    res.innerHTML=`<div class="box box-ok">
+      <i class="ti ti-check"></i> Élève <strong>${nom}</strong> inscrit en ${cls}<br>
+      <span style="color:var(--a);font-size:11px"><i class="ti ti-info-circle" style="font-size:11px;vertical-align:-2px"></i> <strong>Aucun compte élève créé</strong> — établissement préscolaire/primaire.</span><br>
+      ${parentMsg}<br>
+      <span style="font-size:10px;color:var(--t2)">Le parent peut consulter les informations de l'enfant via son propre tableau de bord.</span>
+    </div>`;
+    document.getElementById('d-elv-nom').value='';document.getElementById('d-par-email').value='';document.getElementById('d-par-nom').value='';document.getElementById('d-par-tel').value='';
+    notify(`✓ Élève ${nom} inscrit (présco/primaire — sans compte)`);
+  },
+
+  // ── COLLÈGE/LYCÉE : élève avec compte (email + téléphone) ──
+  proAddStaff(){
+    const role=document.getElementById('p-staff-role').value;
+    const nom=document.getElementById('p-s-nom').value.trim();
+    const email=document.getElementById('p-s-email').value.trim();
+    const mat=document.getElementById('p-s-mat').value.trim()||'—';
+    const res=document.getElementById('p-s-res');
+    if(!nom||!email){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Nom et email requis.</div>';return;}
+    const pw=randPw(role.charAt(0).toUpperCase());
+    S.proStaff.push({role,nom,email,mat,pw,init:initials(nom)});
+    G.refreshStats();G.refreshMemberList();buildSimBtns();
+    const i=S.proStaff.length-1;const [bg,fc]=avClr(i);
+    const bc={censeur:'bdg-a',educateur:'bdg-p',enseignant:'bdg-b'}[role]||'bdg-n';
+    document.getElementById('p-s-list').innerHTML+=`<div class="prow"><div class="av" style="background:${bg};color:${fc}">${initials(nom)}</div><div style="flex:1"><div style="font-size:13px;font-weight:500">${nom}</div><div style="font-size:11px;color:var(--t2)">${email} · ${mat}</div></div><span class="bdg ${bc}">${role}</span></div>`;
+    if(role==='censeur'){document.getElementById('cens-name').textContent=nom;document.getElementById('cens-av').textContent=initials(nom);document.getElementById('cens-email-disp').textContent=email;}
+    if(role==='educateur'){document.getElementById('educ-name').textContent=nom;document.getElementById('educ-av').textContent=initials(nom);document.getElementById('educ-email-disp').textContent=email;}
+    res.innerHTML=`<div class="box box-ok"><i class="ti ti-check"></i> Compte <strong>${role}</strong> créé pour ${nom}<br>Email → <strong>${email}</strong> · Code : <span class="mono">${S.code}</span> · pw : <span class="mono">${pw}</span></div>`;
+    document.getElementById('p-s-nom').value='';document.getElementById('p-s-email').value='';document.getElementById('p-s-mat').value='';
+    notify(`✓ ${role.charAt(0).toUpperCase()+role.slice(1)} ${nom} créé`);
+  },
+
+  proAddElv(){
+    const nom=document.getElementById('p-elv-nom').value.trim();
+    const cls=document.getElementById('p-elv-cls').value;
+    const elvEmail=document.getElementById('p-elv-email').value.trim().toLowerCase();
+    const elvTel=document.getElementById('p-elv-tel').value.trim();
+    const pEmail=document.getElementById('p-par-email').value.trim().toLowerCase();
+    const pNom=document.getElementById('p-par-nom').value.trim();
+    const pTel=document.getElementById('p-par-tel').value.trim();
+    const res=document.getElementById('p-elv-res');
+    if(!nom||!elvEmail||!pEmail){res.innerHTML='<div class="box box-err"><i class="ti ti-x"></i> Nom élève, email élève et email parent requis.</div>';return;}
+    const elvPw=randPw('Elv');
+    const existing=S.parentMap[pEmail];
+    const childType=(['6ème','5ème','4ème','3ème'].includes(cls))?'college':'lycee';
+    let parentMsg;
+    if(existing){
+      existing.children.push({nom,cls,type:childType,school:'École Les Baobabs',code:S.code,moy:'11.8',absences:5});
+      parentMsg=`<span style="color:var(--a)"><i class="ti ti-refresh" style="font-size:11px;vertical-align:-2px;margin-right:3px"></i><strong>DÉDUPLICATION</strong> — email <span class="mono">${pEmail}</span> déjà en BD. Compte parent réutilisé. Nouvel enfant lié via <span class="mono">INSERT INTO parent_children ON CONFLICT DO UPDATE</span>.</span>`;
+    } else {
+      const parPw=randPw('Par');
+      S.parentMap[pEmail]={nom:pNom||'Parent',email:pEmail,pw:parPw,tel:pTel,children:[{nom,cls,type:childType,school:'École Les Baobabs',code:S.code,moy:'11.8',absences:5}]};
+      parentMsg=`Compte parent créé → <strong>${pEmail}</strong> · pw : <span class="mono">${parPw}</span>`;
+    }
+    // L'élève collège/lycée a un compte avec email propre
+    S.proElv.push({nom,cls,email:elvEmail,tel:elvTel,pEmail,init:initials(nom),type:childType,noAccount:false});
+    G.refreshStats();G.refreshParentView();G.refreshMemberList();buildSimBtns();
+    const i=S.proElv.length-1;const [bg,fc]=avClr(i);
+    document.getElementById('p-elv-list').innerHTML+=`<div class="prow">
+      <div class="av" style="background:${bg};color:${fc}">${initials(nom)}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${nom}</div>
+        <div style="font-size:11px;color:var(--t2)">${cls} · ${elvEmail}${elvTel?' · '+elvTel:''}</div>
+      </div>
+      <span class="bdg bdg-g"><i class="ti ti-check" style="font-size:10px"></i> Compte actif</span>
+    </div>`;
+    document.getElementById('cls-6').textContent=S.proElv.filter(e=>e.cls==='6ème').length+' élève(s)';
+    // Mettre à jour la page élève
+    document.getElementById('elv-name').textContent=nom;document.getElementById('elv-av').textContent=initials(nom);
+    document.getElementById('elv-info-disp').textContent=`${cls} · École Les Baobabs`;
+    document.getElementById('elv-cls-jwt').textContent=cls;
+    res.innerHTML=`<div class="box box-ok">
+      <i class="ti ti-check"></i> Élève <strong>${nom}</strong> · Classe ${cls}<br>
+      <span style="color:var(--g);font-size:11px"><i class="ti ti-mail" style="font-size:11px;vertical-align:-2px"></i> Identifiants envoyés à : <strong>${elvEmail}</strong>${elvTel?' + SMS '+elvTel:''}</span><br>
+      pw élève : <span class="mono">${elvPw}</span><br>
+      ${parentMsg}
+    </div>`;
+    document.getElementById('p-elv-nom').value='';document.getElementById('p-elv-email').value='';document.getElementById('p-elv-tel').value='';
+    document.getElementById('p-par-email').value='';document.getElementById('p-par-nom').value='';document.getElementById('p-par-tel').value='';
+    notify(`✓ Élève ${nom} enregistré (collège/lycée — compte actif)`);
+  },
+
+  refreshParentView(){
+    const parents=Object.values(S.parentMap);
+    const sw=document.getElementById('child-sw');
+    const panels=document.getElementById('child-panels');
+    const noC=document.getElementById('no-children');
+    const allChildren=parents.flatMap(p=>p.children);
+    if(!allChildren.length){noC.classList.remove('hidden');sw.innerHTML='';panels.innerHTML='';return;}
+    noC.classList.add('hidden');
+    sw.innerHTML=allChildren.map((c,i)=>`<div class="ch-chip ${i===0?'on':''}" onclick="swChild(${i},this)">${c.nom.split(' ')[0]} · ${c.cls}</div>`).join('');
+    panels.innerHTML=allChildren.map((c,i)=>`
+      <div id="cp${i}" class="ts ${i===0?'on':''}">
+        <div style="background:var(--surf2);border-radius:var(--rad);padding:10px;display:flex;align-items:center;gap:10px;margin-bottom:.7rem">
+          <div class="av" style="background:${avClr(i)[0]};color:${avClr(i)[1]};width:36px;height:36px;font-size:12px">${initials(c.nom)}</div>
+          <div style="flex:1"><div style="font-weight:500;font-size:13px">${c.nom}</div><div style="font-size:11px;color:var(--t2)">${c.cls} · ${c.school} · <span class="mono" style="font-size:10px">${c.code}</span></div></div>
+          <span class="bdg ${c.type==='primaire'||c.type==='prescolaire'?'bdg-g':c.type==='college'?'bdg-a':'bdg-b'}">${ETAB_NAMES[c.type]||c.type}</span>
+        </div>
+        ${c.moy?`<div class="grid2" style="margin-bottom:.7rem">
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:9px"><div style="font-size:10px;color:var(--t3)">Moy. générale</div><div style="font-size:18px;font-weight:600;color:${parseFloat(c.moy)>=14?'var(--gm)':parseFloat(c.moy)>=10?'var(--am)':'var(--rm)'}">${c.moy}</div></div>
+          <div style="background:var(--surf2);border-radius:var(--rad);padding:9px"><div style="font-size:10px;color:var(--t3)">Absences</div><div style="font-size:18px;font-weight:600;color:${c.absences>3?'var(--rm)':'var(--t1)'}">${c.absences}</div></div>
+        </div>`:''}
+        <div class="box box-gray" style="font-size:11px"><i class="ti ti-database"></i> Lié via <span class="mono">parent_children(parent_id=${parents[0]?.email}, child_id=${c.nom.toLowerCase().replace(/\s/,'-')}, establishment_id=${c.code})</span></div>
+      </div>`).join('');
+    G.refreshParentNotifs(allChildren);
+  },
+
+  refreshParentNotifs(children){
+    const el=document.getElementById('parent-notifs');if(!el)return;
+    const notifs=[];
+    children.forEach(c=>{
+      if(c.absences&&c.absences>3)notifs.push(`<div class="prow"><i class="ti ti-alert-circle" style="color:var(--rm);font-size:14px;flex-shrink:0"></i><div><div style="font-size:12px;font-weight:500">${c.nom} — ${c.absences} absences</div><div style="font-size:11px;color:var(--t3)">${c.cls} · ${c.school}</div></div></div>`);
+      if(c.moy)notifs.push(`<div class="prow"><i class="ti ti-report" style="color:var(--bm);font-size:14px;flex-shrink:0"></i><div><div style="font-size:12px;font-weight:500">Bulletin disponible — ${c.nom}</div><div style="font-size:11px;color:var(--t3)">${c.cls} · Moy : ${c.moy}/20</div></div></div>`);
+    });
+    el.innerHTML=notifs.length?notifs.join(''):'<div style="font-size:12px;color:var(--t3);padding:4px 0">Aucune notification récente.</div>';
+  },
+};
+
+// ── Accordéon catégories membres ──
+function toggleCat(uid){
+  const body=document.getElementById(uid+'-body');
+  const chev=document.getElementById(uid+'-chev');
+  if(!body)return;
+  const isOpen=body.style.display!=='none';
+  body.style.display=isOpen?'none':'';
+  if(chev)chev.style.transform=isOpen?'rotate(-90deg)':'';
+}
+
+// ── Switcher enfants parent ──
+function swChild(i,el){
+  document.querySelectorAll('.ch-chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');
+  document.querySelectorAll('[id^="cp"]').forEach(p=>p.classList.remove('on'));
+  const panel=document.getElementById('cp'+i);if(panel)panel.classList.add('on');
+}
+
+// ══ TAB HELPERS ══
+function adminTab(n){
+  ['add','list','types'].forEach(t=>{document.getElementById('at-'+t).classList.toggle('on',t===n);});
+  document.querySelectorAll('#admin-tabs .tab').forEach((t,i)=>t.classList.toggle('on',['add','list','types'][i]===n));
+  if(n==='list')G.refreshMemberList();
+}
+function dirTab(n){
+  ['ens','elv','cls'].forEach(t=>{document.getElementById('dt-'+t).classList.toggle('on',t===n);});
+  document.querySelectorAll('#dir-tabs .tab').forEach((t,i)=>t.classList.toggle('on',['ens','elv','cls'][i]===n));
+}
+function proTab(n){
+  ['staff','elv','cls'].forEach(t=>{document.getElementById('pt-'+t).classList.toggle('on',t===n);});
+  document.querySelectorAll('#pro-tabs .tab').forEach((t,i)=>t.classList.toggle('on',['staff','elv','cls'][i]===n));
+}
+function ceTab(n){
+  ['censeur','educateur'].forEach(t=>{document.getElementById('ce-'+t).classList.toggle('on',t===n);});
+  document.querySelectorAll('#ce-tabs .tab').forEach((t,i)=>t.classList.toggle('on',['censeur','educateur'][i]===n));
+}
+function ensTab(n){
+  ['notes','cours'].forEach(t=>{document.getElementById('et-'+t).classList.toggle('on',t===n);});
+  document.querySelectorAll('#ens-tabs .tab').forEach((t,i)=>t.classList.toggle('on',['notes','cours'][i]===n));
+}
+
+// ══ UNLOCK FIRST LOGIN ══
+function dirUnlock(){const v=document.getElementById('dir-newpw').value;if(!v)return;document.getElementById('dir-pw-warn').classList.add('hidden');document.getElementById('dir-main').classList.remove('hidden');notify('✓ Mot de passe mis à jour — bienvenue Directeur !');}
+function proUnlock(){const v=document.getElementById('pro-newpw').value;if(!v)return;document.getElementById('pro-pw-warn').classList.add('hidden');document.getElementById('pro-main').classList.remove('hidden');notify('✓ Mot de passe mis à jour — bienvenue Proviseur !');}
+function censUnlock(){const v=document.getElementById('cens-npw').value;if(!v)return;document.getElementById('cens-pw-warn').classList.add('hidden');document.getElementById('cens-main').classList.remove('hidden');notify('✓ Bienvenue Censeur !');}
+function educUnlock(){const v=document.getElementById('educ-npw').value;if(!v)return;document.getElementById('educ-pw-warn').classList.add('hidden');document.getElementById('educ-main').classList.remove('hidden');notify('✓ Bienvenue Éducateur !');}
+function ensUnlock(){const v=document.getElementById('ens-npw').value;if(!v)return;document.getElementById('ens-pw-warn').classList.add('hidden');document.getElementById('ens-main').classList.remove('hidden');notify('✓ Bienvenue Enseignant !');}
+function elvUnlock(){const v=document.getElementById('elv-npw').value;if(!v)return;document.getElementById('elv-pw-warn').classList.add('hidden');document.getElementById('elv-main').classList.remove('hidden');notify('✓ Bienvenue Élève !');}
+
+// ══ PAYMENT ══
+function selPay(m){
+  ['carte','sepa','mobile'].forEach(p=>{document.getElementById('py-'+p).classList.toggle('sel',p===m);document.getElementById('py-'+p+'-f').classList.toggle('on',p===m);});
+}
+function selPlan(p){R.selPlan(p);}
+
+// ══ SIM BUTTONS ══
+function buildSimBtns(){
+  const el=document.getElementById('sim-btns');if(!el)return;
+  const sims=[];
+  sims.push({label:'Admin',email:S.admEmail,page:2,bc:'bdg-b'});
+  S.members.filter(m=>m.role==='directeur').forEach(m=>sims.push({label:'Directeur: '+m.nom.split(' ')[0],email:m.email,page:3,bc:'bdg-g'}));
+  S.members.filter(m=>m.role==='proviseur').forEach(m=>sims.push({label:'Proviseur: '+m.nom.split(' ')[0],email:m.email,page:4,bc:'bdg-a'}));
+  S.proStaff.filter(m=>m.role==='censeur').forEach(m=>sims.push({label:'Censeur: '+m.nom.split(' ')[0],email:m.email,page:5,bc:'bdg-a'}));
+  S.proStaff.filter(m=>m.role==='educateur').forEach(m=>sims.push({label:'Éduc: '+m.nom.split(' ')[0],email:m.email,page:5,bc:'bdg-p'}));
+  S.ensList.slice(0,2).forEach(m=>sims.push({label:'Ens: '+m.nom.split(' ')[0],email:m.email,page:6,bc:'bdg-b'}));
+  // Seulement les élèves collège/lycée ont un compte (proElv)
+  S.proElv.slice(0,2).forEach(m=>sims.push({label:'Élève: '+m.nom.split(' ')[0],email:m.email,page:7,bc:'bdg-g'}));
+  // Note: S.elvList (présco/primaire) noAccount=true → pas de bouton sim
+  Object.keys(S.parentMap).slice(0,2).forEach(email=>{
+    const p=S.parentMap[email];
+    sims.push({label:'Parent: '+p.nom.split(' ')[0]+' ('+p.children.length+' enf.)',email,page:8,bc:'bdg-n'});
+  });
+  el.innerHTML=sims.map(s=>`<button class="btn btn-s btn-sm" onclick="simLogin('${s.email}',${s.page})"><span class="bdg ${s.bc}" style="margin-right:3px;padding:1px 4px;font-size:9px"></span>${s.label}</button>`).join('');
+}
+
+function simLogin(email,page){
+  document.getElementById('l-email').value=email;
+  document.getElementById('l-code').value=S.code;
+  const res=document.getElementById('l-result');
+  res.innerHTML=`<div class="box box-ok"><i class="ti ti-check"></i> Connexion simulée · JWT généré<br><button class="btn btn-p btn-sm" style="margin-top:5px" onclick="navGo(${page})">Aller au dashboard →</button></div>`;
+  notify('Connexion simulée → '+email);
+}
+
+function afterProvision(){
+  navGo(1);
+  document.getElementById('l-code').value=S.code;
+  buildSimBtns();
+}
+
+const ss=document.createElement('style');
+ss.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(ss);
+
+// ══ INIT ══
+R.updateEtabInfo();
+R.checkSub('lesbaobabs');
+buildStepper();
+G.refreshStats();
+G.refreshParentView();
+G.refreshMemberList();
+document.getElementById('a-code-disp').textContent='(créez d\'abord votre école)';
+const aei=document.getElementById('admin-etab-info');
+if(aei)aei.innerHTML='<i class="ti ti-shield-check"></i> Types actifs : <strong>Préscolaire, Primaire</strong> · Rôles : Directeur, Enseignant, Élève, Parent';
+</script>
+</body>
+</html>
